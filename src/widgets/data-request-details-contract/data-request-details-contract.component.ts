@@ -23,6 +23,7 @@ import {
 import { ACTING_ROLES } from '@/shared/constants/constants';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { I18nDirective } from '@/shared/i18n';
+import { AgridataBadgeComponent, BadgeSize, BadgeVariant } from '@/shared/ui/badge';
 import { ButtonComponent, ButtonVariants, ButtonSize } from '@/shared/ui/button';
 
 import { DataRequestCompletionSigningStatusComponent } from '../data-request-completion/data-request-completion-signing-status';
@@ -38,6 +39,7 @@ import { DataRequestContractPdfComponent } from '../data-request-contract-pdf';
 @Component({
   selector: 'app-data-request-details-contract',
   imports: [
+    AgridataBadgeComponent,
     ButtonComponent,
     DataRequestCompletionSigningStatusComponent,
     DataRequestContractPdfComponent,
@@ -54,6 +56,8 @@ export class DataRequestDetailsContractComponent {
   private readonly stateService = inject(AgridataStateService);
 
   // Constants
+  protected readonly BadgeSize = BadgeSize;
+  protected readonly BadgeVariant = BadgeVariant;
   protected readonly ButtonSize = ButtonSize;
   protected readonly ButtonVariants = ButtonVariants;
   protected readonly faSpinnerThird = faSpinnerThird;
@@ -92,10 +96,14 @@ export class DataRequestDetailsContractComponent {
       : (this.contractResource.value() ?? null);
   });
 
+  protected readonly isAdmin = computed(
+    () => this.stateService.actingRole() === ACTING_ROLES.ADMIN,
+  );
+
   protected readonly canSealContract = computed(() => {
     const contract = this.dataRequestContract();
     return (
-      this.stateService.actingRole() === ACTING_ROLES.ADMIN &&
+      this.isAdmin() &&
       this.dataRequest().stateCode === DataRequestStateEnum.ToBeActivated &&
       !!contract &&
       contract.sealState !== SealAttemptStateEnum.Completed

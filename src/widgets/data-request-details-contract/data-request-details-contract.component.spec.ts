@@ -4,12 +4,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContractRevisionService } from '@/entities/api';
 import { AgridataStateService } from '@/entities/api/agridata-state.service';
 import { DataRequestDto, DataRequestStateEnum } from '@/entities/openapi';
+import { ACTING_ROLES } from '@/shared/constants/constants';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import {
   createMockAgridataStateService,
   createMockContractRevisionService,
-  MockContractRevisionService,
   createMockErrorHandlerService,
+  MockAgridataStateService,
+  MockContractRevisionService,
   MockErrorHandlerService,
 } from '@/shared/testing/mocks';
 
@@ -21,6 +23,7 @@ describe('DataRequestDetailsContractComponent', () => {
   let contractRevisionService: MockContractRevisionService;
   let errorService: MockErrorHandlerService;
   let fixture: ComponentFixture<DataRequestDetailsContractComponent>;
+  let stateService: MockAgridataStateService;
 
   const dataRequest: DataRequestDto = {
     burPresent: false,
@@ -32,6 +35,7 @@ describe('DataRequestDetailsContractComponent', () => {
 
   beforeEach(async () => {
     contractRevisionService = createMockContractRevisionService();
+    stateService = createMockAgridataStateService();
     errorService = createMockErrorHandlerService();
 
     TestBed.overrideComponent(DataRequestDetailsContractComponent, {
@@ -44,7 +48,7 @@ describe('DataRequestDetailsContractComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DataRequestDetailsContractComponent],
       providers: [
-        { provide: AgridataStateService, useValue: createMockAgridataStateService() },
+        { provide: AgridataStateService, useValue: stateService },
         { provide: ContractRevisionService, useValue: contractRevisionService },
         { provide: ErrorHandlerService, useValue: errorService },
       ],
@@ -59,6 +63,14 @@ describe('DataRequestDetailsContractComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should expose the contract template version only to admins', () => {
+    stateService.__testSignals.actingRole.set(ACTING_ROLES.ADMIN);
+    expect(component['isAdmin']()).toBe(true);
+
+    stateService.__testSignals.actingRole.set(ACTING_ROLES.CONSUMER);
+    expect(component['isAdmin']()).toBe(false);
   });
 
   it('should fetch contract for the current revision id', async () => {

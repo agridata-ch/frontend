@@ -820,6 +820,7 @@ components:
       - dataProviderName
       - dataProviderCity
       - dataRequestContext
+      - contractTemplateVersion
       properties:
         id:
           $ref: "#/components/schemas/UUID"
@@ -882,6 +883,11 @@ components:
           $ref: "#/components/schemas/SealAttemptStateEnum"
           description: Defines the sealing state of the contract
           type: string
+        contractTemplateVersion:
+          type: string
+          description: Version of the contract template this revision is based on
+          examples:
+          - "1.0"
     ContractRevisionSignatureDto:
       type: object
       required:
@@ -1540,6 +1546,12 @@ components:
             of the requested data products.
           examples:
           - true
+        contractTemplateVersion:
+          type: string
+          description: Contract template version of the current contract revision.
+            Null if there is no contract revision yet.
+          examples:
+          - "1.0"
     DataRequestPurposeDto:
       type: object
       properties:
@@ -7168,7 +7180,7 @@ paths:
       - Info Resource
 info:
   title: agridata.ch API
-  version: 1.24.0-rc.4
+  version: 1.24.0-rc.5
   description: |-
     This API provides access to the agridata.ch data exchange platform, enabling Users to discover, request, approve, and manage data sharing agreements.
 

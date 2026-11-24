@@ -7,20 +7,29 @@
       class="absolute flex items-center justify-center inset-0"
     />
   } @else if (dataRequestContract(); as contract) {
-    <app-data-request-contract-pdf
-      [contractRevisionId]="dataRequest().currentContractRevisionId!"
-      [dataRequest]="dataRequest()"
-    />
-    <app-data-request-completion-signing-status
-      [contract]="contract"
-      [dataRequestStateCode]="dataRequest().stateCode"
-    />
-    @if (canSealContract()) {
-      <ng-container *i18n="let t; prefix: 'data-request.details.contract.sealing'">
-        <h3>{{ t('heading') }}</h3>
+    <ng-container *i18n="let t; prefix: 'data-request.details.contract'">
+      @if (isAdmin()) {
+        <div class="flex justify-end">
+          <app-agridata-badge
+            [text]="`${t('templateVersion')} ${contract.contractTemplateVersion}`"
+            [variant]="BadgeVariant.DEFAULT"
+            [size]="BadgeSize.MD"
+          />
+        </div>
+      }
+      <app-data-request-contract-pdf
+        [contractRevisionId]="dataRequest().currentContractRevisionId!"
+        [dataRequest]="dataRequest()"
+      />
+      <app-data-request-completion-signing-status
+        [contract]="contract"
+        [dataRequestStateCode]="dataRequest().stateCode"
+      />
+      @if (canSealContract()) {
+        <h3>{{ t('sealing.heading') }}</h3>
         <div class="flex flex-col gap-4">
           <span class="text-agridata-secondary-text">
-            {{ t('description') }}
+            {{ t('sealing.description') }}
           </span>
           <div class="flex justify-end">
             <app-agridata-button
@@ -30,11 +39,11 @@
               [success]="sealSucceeded()"
               (handleClick)="sealContract()"
             >
-              {{ t('action') }}
+              {{ t('sealing.action') }}
             </app-agridata-button>
           </div>
         </div>
-      </ng-container>
-    }
+      }
+    </ng-container>
   }
 </div>

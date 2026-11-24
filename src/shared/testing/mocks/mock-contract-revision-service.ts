@@ -38,6 +38,7 @@ export const mockContractRevision: ContractRevisionDto = {
     },
   ],
   dataProviderCity: '',
+  contractTemplateVersion: '1.0',
 };
 
 export type MockContractRevisionService = Mockify<ContractRevisionService>;
