@@ -367,6 +367,7 @@ describe('DataRequestDetailsComponent', () => {
       dataConsumerCity: 'Test City',
       dataProviderName: 'Test Provider',
       dataProviderCity: 'Provider City',
+      contractTemplateVersion: '1.0',
       dataRequestContext: {} as ContractRevisionDto['dataRequestContext'],
       sealState,
     });

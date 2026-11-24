@@ -53,6 +53,8 @@ export class AdminDataRequestTableComponent {
   protected readonly dataRequestTitleHeader = 'data-request.title';
   protected readonly dataRequestSubmissionDateHeader = 'data-request.submissionDate';
   protected readonly dataRequestSystemHeader = 'data-request.system';
+  protected readonly dataRequestContractTemplateVersionHeader =
+    'data-request.contractTemplateVersion';
   protected readonly dataRequestStateHeader = 'data-request.state';
   protected readonly BadgeSize = BadgeSize;
   protected readonly AvatarSize = AvatarSize;
@@ -106,6 +108,20 @@ export class AdminDataRequestTableComponent {
             },
             sortable: true,
             sortValueFn: (item) => this.getTranslation(item.dataSourceSystem?.name),
+          },
+          {
+            name: this.dataRequestContractTemplateVersionHeader,
+            renderer: {
+              type: CellRendererTypes.FUNCTION,
+              cellRenderFn: (item) => item?.contractTemplateVersion ?? '-',
+            },
+            sortable: true,
+            sortFn: (a, b) =>
+              (a.contractTemplateVersion ?? '').localeCompare(
+                b.contractTemplateVersion ?? '',
+                undefined,
+                { numeric: true },
+              ),
           },
           {
             name: this.dataRequestStateHeader,

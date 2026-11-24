@@ -26,6 +26,7 @@ const mockContract: ContractRevisionDto = {
   dataRequestContext: {},
   dataConsumerCity: '',
   dataProviderCity: '',
+  contractTemplateVersion: '1.0',
 };
 
 const mockDataRequest: DataRequestDto = {

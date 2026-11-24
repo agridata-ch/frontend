@@ -69,7 +69,7 @@ describe('DataRequestTableComponent', () => {
     const metadata = component['dataRequestsTableMetaData']();
 
     expect(metadata.idColumn).toBe('id');
-    expect(metadata.columns).toHaveLength(5);
+    expect(metadata.columns).toHaveLength(6);
     expect(metadata.columns[0].sortable).toBe(true);
     expect(metadata.columns[0].renderer.type).toBe('template');
   });
@@ -91,7 +91,7 @@ describe('DataRequestTableComponent', () => {
 
   it('should sort by sortValueFn for state column', () => {
     const metadata = component['dataRequestsTableMetaData']();
-    const stateColumn = metadata.columns[4];
+    const stateColumn = metadata.columns[5];
     const item = mockDataRequests[0];
 
     mockI18nService.translate.mockReturnValue('Translated State');
@@ -105,6 +105,36 @@ describe('DataRequestTableComponent', () => {
         { date: undefined },
       );
     }
+  });
+
+  it.each([
+    ['the contract template version', '2.1', '2.1'],
+    ['a dash when there is no contract revision yet', undefined, '-'],
+  ])('should render %s in the version column', (_label, version, expected) => {
+    const versionColumn = component['dataRequestsTableMetaData']().columns[4];
+    const item: DataRequestDto = { ...mockDataRequests[0], contractTemplateVersion: version };
+
+    if (versionColumn.renderer.type === 'function') {
+      expect(versionColumn.renderer.cellRenderFn(item)).toBe(expected);
+    }
+  });
+
+  it('should sort the version column numerically', () => {
+    const versionColumn = component['dataRequestsTableMetaData']().columns[4];
+    const requests = ['1.10', '1.2', undefined, '1.9'].map((version): DataRequestDto => ({
+      ...mockDataRequests[0],
+      contractTemplateVersion: version,
+    }));
+
+    expect(versionColumn.sortable).toBe(true);
+    const sorted = [...requests].sort(versionColumn.sortFn);
+
+    expect(sorted.map((request) => request.contractTemplateVersion)).toEqual([
+      undefined,
+      '1.2',
+      '1.9',
+      '1.10',
+    ]);
   });
 
   it('should have correct initial sort direction for submission date', () => {
