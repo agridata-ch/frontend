@@ -733,7 +733,6 @@
     },
     "returnToApp": {
       "unverified": "Attention : L'adresse de retour n'a pas pu être vérifiée.",
-      "target": "Ce lien mène à:",
       "button": "Retour à l'application"
     }
   },
@@ -1627,9 +1626,34 @@
   "my-farm": {
     "uid": "Numéro d'identification de l'entreprise (IDE)",
     "bur": "Numéro d'établissement (BUR)",
+    "pageTitle": "Mon exploitation",
+    "copyAll": "Tout copier",
+    "ktIdB": "ID d'exploitation cantonale (KT_ID_B)",
+    "wrongData": {
+      "title": "Informations incorrectes ou manquantes ?",
+      "text": "Veuillez contacter directement votre office cantonal pour les corrections. Merci beaucoup."
+    },
     "farmType": {
+      "GANZJAHRESBETRIEB": "Exploitation à l'année",
+      "PRODUKTIONSSTAETTE": "Unité de production",
+      "GEMEINSCHAFTSWEIDEBETRIEB": "Exploitation de pâturage communautaire",
+      "SOEMMERUNGSBETRIEB": "Exploitation d'estivage",
+      "BETRIEBSGEMEINSCHAFT": "Communauté d'exploitation",
+      "VIEHHANDELSUNTERNEHMEN": "Entreprise de marchand de bétail",
+      "WANDERHERDE": "Troupeau en transhumance",
+      "TIERKLINIK": "Clinique vétérinaire",
+      "SCHLACHTBETRIEB": "Abattoir",
+      "VIEHMAERKTE_UND_VERANSTALTUNGEN": "Marché de bétail",
+      "BETRIEBSZWEIGGEMEINSCHAFT": "Communauté partielle d'exploitation",
+      "NICHTKOMMERZIELLE_TIERHALTUNG": "Unité d'élevage non commerciale",
+      "OELN_GEMEINSCHAFT": "Communauté PER",
+      "VERGAERUNG_KOMPOSTIERUNG_NAEHRSTOFFPOOL": "Installation de méthanisation et de compostage",
+      "TIERHALTUNG": "Unité d'elevage",
       "NICHT_ZUGETEILT": "Non attribué",
       "UNKNOWN": "Inconnu"
-    }
+    },
+    "copy": "Copier",
+    "copied": "Copié avec succès dans le presse-papiers",
+    "copyFailed": "Échec de la copie"
   }
 }
