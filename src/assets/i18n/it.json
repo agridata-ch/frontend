@@ -733,7 +733,6 @@
     },
     "returnToApp": {
       "unverified": "Attenzione: L'indirizzo di ritorno non ha potuto essere verificato.",
-      "target": "Questo link porta a:",
       "button": "Torna all'applicazione"
     }
   },
@@ -1627,9 +1626,34 @@
   "my-farm": {
     "uid": "Identificazione dell'azienda (IDI)",
     "bur": "Numero di stabile (BUR)",
+    "pageTitle": "La mia azienda",
+    "copyAll": "Copia tutto",
+    "ktIdB": "ID aziendale cantonale (KT_ID_B)",
+    "wrongData": {
+      "title": "Dati errati o informazioni mancanti?",
+      "text": "Per correzioni, si rivolga direttamente al suo ufficio cantonale. Molte grazie."
+    },
     "farmType": {
-      "NICHT_ZUGETEILT": "Non assegnato",
+      "GANZJAHRESBETRIEB": "Azienda gestita tutto l'anno",
+      "PRODUKTIONSSTAETTE": "Unità di produzione",
+      "GEMEINSCHAFTSWEIDEBETRIEB": "Azienda con pascoli comunitari",
+      "SOEMMERUNGSBETRIEB": "Azienda d'estivazione",
+      "BETRIEBSGEMEINSCHAFT": "Comunità aziendale",
+      "VIEHHANDELSUNTERNEHMEN": "Azienda che commercia bestiame",
+      "WANDERHERDE": "Mandria transumante",
+      "TIERKLINIK": "Clinica veterinaria",
+      "SCHLACHTBETRIEB": "Macello",
+      "VIEHMAERKTE_UND_VERANSTALTUNGEN": "Mercato di bestiame",
+      "BETRIEBSZWEIGGEMEINSCHAFT": "Comunità aziendale settoriale",
+      "NICHTKOMMERZIELLE_TIERHALTUNG": "Animali tenuti a scopo non commerciale",
+      "OELN_GEMEINSCHAFT": "Comunità PER",
+      "VERGAERUNG_KOMPOSTIERUNG_NAEHRSTOFFPOOL": "Impianti di fermentazione e di compostaggio",
+      "TIERHALTUNG": "Unità detentrice di animali",
+      "NICHT_ZUGETEILT": "Non classificato",
       "UNKNOWN": "Sconosciuto"
-    }
+    },
+    "copy": "Copia",
+    "copied": "Copiato con successo negli appunti",
+    "copyFailed": "Copia fallita"
   }
 }
