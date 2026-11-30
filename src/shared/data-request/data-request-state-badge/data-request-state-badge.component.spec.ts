@@ -1,58 +1,91 @@
+import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { DataRequestStateEnum } from '@/entities/openapi';
 import { DataRequestStateBadgeComponent } from '@/shared/data-request';
-import { I18nService } from '@/shared/i18n';
-import { createMockI18nService, MockI18nService } from '@/shared/testing/mocks';
+import { createTranslocoTestingModule } from '@/shared/testing/transloco-testing.module';
 import { BadgeVariant } from '@/shared/ui/badge';
+
+const translations = (active: string, terminationPending: string) => ({
+  'data-request': {
+    stateCode: {
+      ACTIVE: active,
+      TERMINATION_PENDING: `${terminationPending} {{date}}`,
+    },
+  },
+});
 
 describe('DataRequestStateBadgeComponent', () => {
   let fixture: ComponentFixture<DataRequestStateBadgeComponent>;
   let component: DataRequestStateBadgeComponent;
-  let i18nService: MockI18nService;
+  let componentRef: ComponentRef<DataRequestStateBadgeComponent>;
+  let transloco: TranslocoService;
+
+  const badgeText = (): string =>
+    fixture.nativeElement.querySelector('app-agridata-badge').textContent.trim();
 
   beforeEach(async () => {
-    i18nService = createMockI18nService();
-
     await TestBed.configureTestingModule({
-      imports: [DataRequestStateBadgeComponent],
-      providers: [{ provide: I18nService, useValue: i18nService }],
+      imports: [
+        DataRequestStateBadgeComponent,
+        createTranslocoTestingModule({
+          langs: {
+            de: translations('Aktiv', 'Kündigung bis'),
+            fr: translations('Actif', 'Résiliation au'),
+          },
+          translocoConfig: { availableLangs: ['de', 'fr'], reRenderOnLangChange: true },
+        }),
+      ],
     }).compileComponents();
 
+    transloco = TestBed.inject(TranslocoService);
+    transloco.setActiveLang('de');
     fixture = TestBed.createComponent(DataRequestStateBadgeComponent);
     component = fixture.componentInstance;
+    componentRef = fixture.componentRef;
   });
 
-  it('translates the state code and derives the variant', () => {
-    fixture.componentRef.setInput('stateCode', DataRequestStateEnum.Active);
+  it('shows the translated state label', async () => {
+    componentRef.setInput('stateCode', DataRequestStateEnum.Active);
+    await fixture.whenStable();
 
-    expect(component['text']()).toBeDefined();
-    expect(i18nService.translate).toHaveBeenCalledWith('data-request.stateCode.ACTIVE', {
-      date: undefined,
-    });
-    expect(component['variant']()).toBe(BadgeVariant.SUCCESS);
+    expect(badgeText()).toBe('Aktiv');
   });
 
-  it('passes the formatted notice period end for a pending termination', () => {
-    fixture.componentRef.setInput('stateCode', DataRequestStateEnum.TerminationPending);
-    fixture.componentRef.setInput('terminationPeriodUntil', '2027-01-14');
+  it('shows the formatted notice period end for a pending termination', async () => {
+    componentRef.setInput('stateCode', DataRequestStateEnum.TerminationPending);
+    componentRef.setInput('terminationPeriodUntil', '2027-01-14');
+    await fixture.whenStable();
 
-    component['text']();
-
-    expect(i18nService.translate).toHaveBeenCalledWith(
-      'data-request.stateCode.TERMINATION_PENDING',
-      { date: '14.01.2027' },
-    );
-    expect(component['variant']()).toBe(BadgeVariant.WARNING);
+    expect(badgeText()).toBe('Kündigung bis 14.01.2027');
   });
 
-  it('derives the variant from the state code', () => {
-    fixture.componentRef.setInput('stateCode', DataRequestStateEnum.Active);
+  it('shows no text without a state code', async () => {
+    await fixture.whenStable();
 
-    expect(component['variant']()).toBe(BadgeVariant.SUCCESS);
+    expect(component['textKey']()).toBe('');
+    expect(badgeText()).toBe('');
   });
 
-  it('shows no text without a state code', () => {
-    expect(component['text']()).toBe('');
+  it('re-translates the label when the language changes', async () => {
+    componentRef.setInput('stateCode', DataRequestStateEnum.Active);
+    await fixture.whenStable();
+    expect(badgeText()).toBe('Aktiv');
+
+    transloco.setActiveLang('fr');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(badgeText()).toBe('Actif');
+  });
+
+  it.each([
+    [DataRequestStateEnum.Active, BadgeVariant.SUCCESS],
+    [DataRequestStateEnum.TerminationPending, BadgeVariant.WARNING],
+  ])('derives the variant for %s', (stateCode, variant) => {
+    componentRef.setInput('stateCode', stateCode);
+
+    expect(component['variant']()).toBe(variant);
   });
 });

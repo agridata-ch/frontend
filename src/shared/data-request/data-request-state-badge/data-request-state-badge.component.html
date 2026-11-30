@@ -1,1 +1,5 @@
-<app-agridata-badge [text]="text()" [size]="size()" [variant]="variant()" />
+<app-agridata-badge
+  [text]="textKey() ? (textKey() | i18n: { date: formattedDate() }) : ''"
+  [size]="size()"
+  [variant]="variant()"
+/>
