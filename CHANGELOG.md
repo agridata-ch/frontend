@@ -1,3 +1,9 @@
+## [1.26.0-rc.9](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.8...v1.26.0-rc.9) (2026-11-30)
+
+### Features
+
+- **consent-request:** improve redirect ux ([9fe7de1](https://github.com/agridata-ch/frontend/commit/9fe7de18386d49cd3251d2c6c9a5c0ce60ab2069)), references [DIGIB2-1756](https://github.com/agridata-ch/frontend/issues/-1756)
+
 ## [1.26.0-rc.8](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.7...v1.26.0-rc.8) (2026-11-30)
 
 ### Features
