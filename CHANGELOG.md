@@ -1,3 +1,9 @@
+## [1.26.0-rc.8](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.7...v1.26.0-rc.8) (2026-11-30)
+
+### Features
+
+- **deps:** update renovatebot/github-action action to v48 ([1cb9830](https://github.com/agridata-ch/frontend/commit/1cb9830082789c86cfad5702ceadf26e10c15c6f))
+
 ## [1.26.0-rc.7](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.6...v1.26.0-rc.7) (2026-11-27)
 
 ### Features
