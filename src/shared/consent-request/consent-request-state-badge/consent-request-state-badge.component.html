@@ -1,7 +1,8 @@
+@let tooltip = tooltipKey() ? (tooltipKey() | i18n: { date: formattedDate() }) : '';
 <span
-  [appTooltip]="tooltip()"
-  [attr.tabindex]="tooltip() ? 0 : null"
-  [attr.aria-label]="tooltip() || null"
+  [appTooltip]="tooltip"
+  [attr.tabindex]="tooltip ? 0 : null"
+  [attr.aria-label]="tooltip || null"
 >
-  <app-agridata-badge [text]="text()" [size]="size()" [variant]="variant()" />
+  <app-agridata-badge [text]="textKey() | i18n" [size]="size()" [variant]="variant()" />
 </span>
