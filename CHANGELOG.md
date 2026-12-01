@@ -1,3 +1,13 @@
+## [1.26.0-rc.10](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.9...v1.26.0-rc.10) (2026-12-01)
+
+### Features
+
+- **data-request:** add contract template version to detail view of request ([c6caf9d](https://github.com/agridata-ch/frontend/commit/c6caf9d40ffdc72f24ca8cb572364b733864b624)), references [DIGIB2-1859](https://github.com/agridata-ch/frontend/issues/-1859)
+
+### Bug Fixes
+
+- **state-badges:** fix translation on language switch ([373d68c](https://github.com/agridata-ch/frontend/commit/373d68cd4b24bf159783bcab54aaa2e42809bcbc)), references [DIGIB2-1916](https://github.com/agridata-ch/frontend/issues/-1916)
+
 ## [1.26.0-rc.9](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.8...v1.26.0-rc.9) (2026-11-30)
 
 ### Features
