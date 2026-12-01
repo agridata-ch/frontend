@@ -734,7 +734,8 @@
     "returnToApp": {
       "unverified": "Attenzione: L'indirizzo di ritorno non ha potuto essere verificato.",
       "button": "Torna all'applicazione"
-    }
+    },
+    "showMyFarm": "Mostra la mia attività"
   },
   "header": {
     "helpAndSupport": {

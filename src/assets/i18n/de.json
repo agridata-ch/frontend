@@ -734,7 +734,8 @@
     "returnToApp": {
       "unverified": "Achtung: Die Rücksprungadresse konnte nicht überprüft werden.",
       "button": "Zurück zur Anwendung"
-    }
+    },
+    "showMyFarm": "Mein Betrieb anzeigen"
   },
   "header": {
     "helpAndSupport": {
