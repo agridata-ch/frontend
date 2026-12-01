@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import type { Mocked } from 'vitest';
@@ -32,6 +33,7 @@ import {
   createMockMasterDataService,
   MockMasterDataService,
 } from '@/shared/testing/mocks';
+import { ButtonComponent } from '@/shared/ui/button';
 
 describe('ConsentRequestProducerPage - component behavior', () => {
   let fixture: ComponentFixture<ConsentRequestProducerPage>;
@@ -94,6 +96,14 @@ describe('ConsentRequestProducerPage - component behavior', () => {
     expect(navSpy).toHaveBeenCalledWith([req.id], {
       relativeTo: activeRoute,
     });
+  });
+
+  it('navigates to my farm when the show my farm button is clicked', () => {
+    fixture.debugElement
+      .query(By.directive(ButtonComponent))
+      .triggerEventHandler('handleClick', null);
+
+    expect(mockRouter.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MY_FARM_PATH]);
   });
 
   describe('uid url sync', () => {

@@ -734,7 +734,8 @@
     "returnToApp": {
       "unverified": "Attention : L'adresse de retour n'a pas pu être vérifiée.",
       "button": "Retour à l'application"
-    }
+    },
+    "showMyFarm": "Afficher mon entreprise"
   },
   "header": {
     "helpAndSupport": {

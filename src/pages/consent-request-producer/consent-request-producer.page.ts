@@ -17,6 +17,7 @@ import {
   createResourceErrorHandlerEffect,
   createResourceValueComputed,
 } from '@/shared/lib/api.helper';
+import { ButtonComponent, ButtonVariants } from '@/shared/ui/button';
 import { ConsentRequestMigrationAlertsComponent } from '@/widgets/consent-request-migration-alerts';
 import { ConsentRequestTableComponent } from '@/widgets/consent-request-table';
 import { ConsentRequestsTourIntroComponent } from '@/widgets/consent-requests-tour/consent-requests-tour-intro/consent-requests-tour-intro.component';
@@ -40,6 +41,7 @@ import { UidMissingAlertComponent } from '@/widgets/uid-missing-alert';
     I18nDirective,
     RouterOutlet,
     UidMissingAlertComponent,
+    ButtonComponent,
   ],
   templateUrl: './consent-request-producer.page.html',
 })
@@ -62,6 +64,7 @@ export class ConsentRequestProducerPage {
   );
 
   // Constants
+  protected readonly ButtonVariants = ButtonVariants;
   protected readonly fileIcon = faFileCheck;
   protected readonly uidMissing = this.agridataStateService.uidMissing;
 
@@ -129,5 +132,9 @@ export class ConsentRequestProducerPage {
     if (aggregationId) {
       void this.router.navigate([aggregationId], { relativeTo: this.activeRoute });
     }
+  };
+
+  protected navigateToMyFarm = async () => {
+    await this.router.navigate([ROUTE_PATHS.MY_FARM_PATH]);
   };
 }
