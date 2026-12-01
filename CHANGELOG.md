@@ -1,3 +1,9 @@
+## [1.26.0-rc.11](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.10...v1.26.0-rc.11) (2026-12-01)
+
+### Features
+
+- **my-farm:** add navigation button ([de54a1d](https://github.com/agridata-ch/frontend/commit/de54a1ddba31141f3a56fe7fe326a05fb764dddb)), references [DIGIB2-1827](https://github.com/agridata-ch/frontend/issues/-1827)
+
 ## [1.26.0-rc.10](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.9...v1.26.0-rc.10) (2026-12-01)
 
 ### Features
