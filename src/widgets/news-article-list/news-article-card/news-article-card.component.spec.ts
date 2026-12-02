@@ -37,6 +37,18 @@ const baseArticle: NewsArticle = {
         sizeInBytes: 8000,
         url: '/uploads/thumbnail_news-1.jpg',
       },
+      small: {
+        name: 'small_news-1.jpg',
+        hash: 'small',
+        ext: '.jpg',
+        mime: 'image/jpeg',
+        path: null,
+        width: 500,
+        height: 375,
+        size: 32,
+        sizeInBytes: 8000,
+        url: '/uploads/small_news-1.jpg',
+      },
     },
   },
   imageAlt: 'Titelbild',
@@ -65,12 +77,12 @@ describe('NewsArticleCardComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Erster Artikel');
   });
 
-  it('uses the thumbnail format prefixed with the CMS base url for the image', () => {
+  it('uses the small format prefixed with the CMS base url for the image', () => {
     const img = fixture.debugElement.query(By.css('img')).nativeElement as HTMLImageElement;
-    expect(img.getAttribute('src')).toBe(`${environment.cmsBaseUrl}/uploads/thumbnail_news-1.jpg`);
+    expect(img.getAttribute('src')).toBe(`${environment.cmsBaseUrl}/uploads/small_news-1.jpg`);
   });
 
-  it('falls back to the full image url when there is no thumbnail format', () => {
+  it('falls back to the full image url when there is no small format', () => {
     componentRef.setInput('article', {
       ...baseArticle,
       image: { ...baseArticle.image, formats: undefined },
