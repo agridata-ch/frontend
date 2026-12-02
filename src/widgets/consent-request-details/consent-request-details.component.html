@@ -94,14 +94,11 @@
     [title]="'producer.redirect.headline' | i18n"
     [showCloseButton]="false"
     [dataTestId]="'redirect-modal'"
+    *i18n="let t; prefix: 'producer.redirect'"
   >
-    <div class="text-center" *i18n="let t; prefix: 'producer.redirect'">
-      <div class="flex justify-center mb-4">
-        <p>{{ t('description', { count: countdownValue() }) }}</p>
-      </div>
-      @if (redirectUrl(); as url) {
-        <app-return-to-app [url]="url" [verified]="true" />
-      }
-    </div>
+    <p>{{ t('description', { count: countdownValue() }) }}</p>
+    @if (redirectUrl(); as url) {
+      <app-return-to-app footer [url]="url" [verified]="true" />
+    }
   </app-modal>
 }

@@ -6,6 +6,7 @@ import { createTranslocoTestingModule } from '@/shared/testing/transloco-testing
 import { ButtonComponent } from '@/shared/ui/button';
 
 import { ModalComponent } from './modal.component';
+import { ModalSize } from './modal.model';
 
 describe('ModalComponent', () => {
   let fixture: ComponentFixture<ModalComponent>;
@@ -30,16 +31,16 @@ describe('ModalComponent', () => {
     componentRef.setInput('open', false);
     fixture.detectChanges();
 
-    const modalContainer = fixture.debugElement.query(By.css('.fixed.h-screen'));
-    expect(modalContainer).toBeNull();
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+    expect(dialog.open).toBe(false);
   });
 
   it('should display modal when open is true', () => {
     componentRef.setInput('open', true);
     fixture.detectChanges();
 
-    const modalContainer = fixture.debugElement.query(By.css('.fixed.h-screen'));
-    expect(modalContainer).not.toBeNull();
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+    expect(dialog.open).toBe(true);
   });
 
   it('should display custom title', () => {
@@ -51,6 +52,119 @@ describe('ModalComponent', () => {
     const titleElement = fixture.debugElement.query(By.css('h2'));
     expect(titleElement.nativeElement.textContent).toContain(testTitle);
   });
+
+  it('should not render a heading when the title is empty', () => {
+    componentRef.setInput('open', true);
+    componentRef.setInput('title', '');
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('h2'))).toBeNull();
+  });
+
+  it('should label the dialog with its title', () => {
+    componentRef.setInput('open', true);
+    componentRef.setInput('title', 'test.modal.title');
+    fixture.detectChanges();
+
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+    expect(dialog.getAttribute('aria-label')).toBe('test.modal.title');
+  });
+
+  it('should not set an empty label when the title is empty', () => {
+    componentRef.setInput('open', true);
+    componentRef.setInput('title', '');
+    fixture.detectChanges();
+
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+    expect(dialog.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('should open the dialog as a modal so focus is trapped inside', async () => {
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+    const showModalSpy = vi.spyOn(dialog, 'showModal');
+
+    componentRef.setInput('open', true);
+    await fixture.whenStable();
+
+    expect(showModalSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should focus the dialog itself, not the close button, when it opens', async () => {
+    componentRef.setInput('open', true);
+    await fixture.whenStable();
+
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+    expect(document.activeElement).toBe(dialog);
+  });
+
+  it('should close the dialog when open becomes false', async () => {
+    componentRef.setInput('open', true);
+    await fixture.whenStable();
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+    const closeSpy = vi.spyOn(dialog, 'close');
+
+    componentRef.setInput('open', false);
+    await fixture.whenStable();
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toBe(false);
+  });
+
+  it('should sync open and emit closed when the browser closes the dialog itself', async () => {
+    componentRef.setInput('open', true);
+    await fixture.whenStable();
+    const closedSpy = vi.fn();
+    component.closed.subscribe(closedSpy);
+    const dialog = fixture.debugElement.query(By.css('dialog')).nativeElement;
+
+    // e.g. the Android back gesture: the dialog closes without going through the component
+    dialog.open = false;
+    dialog.dispatchEvent(new Event('close'));
+
+    expect(component.open()).toBe(false);
+    expect(closedSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should focus the closest remaining element when the opener was removed', async () => {
+    const container = document.createElement('div');
+    const menuTrigger = document.createElement('button');
+    const menu = document.createElement('div');
+    const menuItem = document.createElement('button');
+    menu.appendChild(menuItem);
+    container.append(menuTrigger, menu);
+    document.body.appendChild(container);
+    menuItem.focus();
+    // The row menu closes in the same render pass that opens the modal, so the opener is gone
+    // before the modal renders.
+    menu.remove();
+
+    componentRef.setInput('open', true);
+    await fixture.whenStable();
+    componentRef.setInput('open', false);
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(menuTrigger);
+    container.remove();
+  });
+
+  it('should default to the action size with min-height', () => {
+    expect(component['containerClass']()).toBe('sm:w-xl sm:min-h-100');
+  });
+
+  it.each([
+    [ModalSize.Action, true, 'sm:w-xl sm:min-h-100'],
+    [ModalSize.View, true, 'sm:w-3xl sm:min-h-100'],
+    [ModalSize.Action, false, 'sm:w-xl'],
+    [ModalSize.View, false, 'sm:w-3xl'],
+  ])(
+    'should map size %s with close button %s to container class %s',
+    (size, showCloseButton, expected) => {
+      componentRef.setInput('size', size);
+      componentRef.setInput('showCloseButton', showCloseButton);
+
+      expect(component['containerClass']()).toBe(expected);
+    },
+  );
 
   it('should display close button by default', () => {
     componentRef.setInput('open', true);
@@ -99,6 +213,13 @@ describe('ModalComponent', () => {
     expect(closedSpy).toHaveBeenCalledWith(true);
   });
 
+  // Focus is inside the modal dialog while it is open, so keys reach the dialog first.
+  const pressEscape = (): void => {
+    fixture.debugElement
+      .query(By.css('dialog'))
+      .nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  };
+
   it('should close modal and emit closed event when Escape is pressed while open', () => {
     componentRef.setInput('open', true);
     fixture.detectChanges();
@@ -106,7 +227,7 @@ describe('ModalComponent', () => {
     const closedSpy = vi.fn();
     component.closed.subscribe(closedSpy);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    pressEscape();
     fixture.detectChanges();
 
     expect(component.open()).toBe(false);
@@ -121,34 +242,21 @@ describe('ModalComponent', () => {
     const closedSpy = vi.fn();
     component.closed.subscribe(closedSpy);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    pressEscape();
     fixture.detectChanges();
 
     expect(component.open()).toBe(true);
     expect(closedSpy).not.toHaveBeenCalled();
   });
 
-  it('should ignore Escape when modal is closed', () => {
-    componentRef.setInput('open', false);
-    fixture.detectChanges();
-
-    const closedSpy = vi.fn();
-    component.closed.subscribe(closedSpy);
-
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    fixture.detectChanges();
-
-    expect(closedSpy).not.toHaveBeenCalled();
-  });
-
-  it('should stop Escape from reaching bubble-phase document listeners while open', () => {
+  it('should stop Escape from reaching document listeners behind the modal', () => {
     componentRef.setInput('open', true);
     fixture.detectChanges();
 
     const bubbleListener = vi.fn();
     document.addEventListener('keydown', bubbleListener);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    pressEscape();
 
     expect(bubbleListener).not.toHaveBeenCalled();
     document.removeEventListener('keydown', bubbleListener);
@@ -165,23 +273,5 @@ describe('ModalComponent', () => {
 
     const modalBody = fixtureWithContent.debugElement.query(By.css('.overflow-y-auto'));
     expect(modalBody).not.toBeNull();
-  });
-
-  it('should have proper overlay styling for background', () => {
-    componentRef.setInput('open', true);
-    fixture.detectChanges();
-
-    const overlay = fixture.debugElement.query(By.css('.bg-gray-900\\/50'));
-    expect(overlay).not.toBeNull();
-    expect(overlay.nativeElement.classList.contains('z-50')).toBe(true);
-  });
-
-  it('should center modal content', () => {
-    componentRef.setInput('open', true);
-    fixture.detectChanges();
-
-    const overlay = fixture.debugElement.query(By.css('.fixed.h-screen'));
-    expect(overlay.nativeElement.classList.contains('items-center')).toBe(true);
-    expect(overlay.nativeElement.classList.contains('justify-center')).toBe(true);
   });
 });

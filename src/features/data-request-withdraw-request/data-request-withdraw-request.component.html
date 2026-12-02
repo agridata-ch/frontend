@@ -2,8 +2,9 @@
   [(open)]="open"
   [title]="'data-request.details.producer.modal.withdraw.title' | i18n"
   [dataTestId]="'withdraw-data-request-modal'"
+  *i18n="let t; prefix: 'data-request.details.producer.modal'"
 >
-  <div class="flex flex-col gap-6" *i18n="let t; prefix: 'data-request.details.producer.modal'">
+  <div class="flex flex-col gap-6">
     <span class="whitespace-pre-line">{{ t('withdraw.description') }}</span>
 
     <div class="flex" appViewSection [isViewMode]="true">
@@ -63,23 +64,21 @@
         </div>
       </div>
     }
-
-    <div class="flex justify-end gap-2">
-      <app-agridata-button [variant]="ButtonVariants.Secondary" (handleClick)="open.set(false)">
-        {{ t('cancel') }}
-      </app-agridata-button>
-      <app-agridata-button
-        [variant]="isComplete() ? ButtonVariants.PrimaryReject : ButtonVariants.Primary"
-        [disabled]="selectedCount() === 0 || isSubmitting()"
-        [loading]="isSubmitting()"
-        (handleClick)="withdraw()"
-      >
-        {{
-          isComplete()
-            ? t('withdraw.confirmComplete')
-            : t('withdraw.confirmPartial', { count: selectedCount() })
-        }}
-      </app-agridata-button>
-    </div>
   </div>
+  <app-agridata-button footer [variant]="ButtonVariants.Secondary" (handleClick)="open.set(false)">
+    {{ t('cancel') }}
+  </app-agridata-button>
+  <app-agridata-button
+    footer
+    [variant]="isComplete() ? ButtonVariants.PrimaryReject : ButtonVariants.Primary"
+    [disabled]="selectedCount() === 0 || isSubmitting()"
+    [loading]="isSubmitting()"
+    (handleClick)="withdraw()"
+  >
+    {{
+      isComplete()
+        ? t('withdraw.confirmComplete')
+        : t('withdraw.confirmPartial', { count: selectedCount() })
+    }}
+  </app-agridata-button>
 </app-modal>

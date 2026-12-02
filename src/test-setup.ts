@@ -58,6 +58,19 @@ HTMLElement.prototype.scrollIntoView = vi.fn();
 // Tests can still vi.spyOn(window, 'close') to assert it was called.
 window.close = () => {};
 
+// jsdom has no modal <dialog> API; only toggle the open state (no top layer, inert page or focus restore).
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  // Like the browser, drop focus out of the closing dialog (it lands on <body> without an opener).
+  if (this.contains(this.ownerDocument.activeElement)) {
+    this.focus();
+    this.blur();
+  }
+  this.open = false;
+};
+
 // Initialises the zoneless Angular TestBed environment (replaces
 // jest-preset-angular's setupZonelessTestEnv). Defaults to zoneless: true.
 setupTestBed();
