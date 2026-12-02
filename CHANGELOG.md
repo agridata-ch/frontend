@@ -1,3 +1,9 @@
+## [1.26.0-rc.12](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.11...v1.26.0-rc.12) (2026-12-02)
+
+### Features
+
+- **news-article:** use small instead of thumbnail format ([9f23f13](https://github.com/agridata-ch/frontend/commit/9f23f132b02f94be8a2db0ff2df15bffa8ceda4b)), references [DIGIB2-1923](https://github.com/agridata-ch/frontend/issues/-1923)
+
 ## [1.26.0-rc.11](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.10...v1.26.0-rc.11) (2026-12-01)
 
 ### Features
