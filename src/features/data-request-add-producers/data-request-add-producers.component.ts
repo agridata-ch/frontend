@@ -30,7 +30,7 @@ import { ToastService, ToastType } from '@/shared/toast';
 import { AgridataInputComponent } from '@/shared/ui/agridata-input';
 import { BadgeSize } from '@/shared/ui/badge';
 import { ButtonComponent, ButtonVariants } from '@/shared/ui/button';
-import { ModalComponent } from '@/shared/ui/modal';
+import { ModalComponent, ModalSize } from '@/shared/ui/modal';
 import { ViewSectionDirective } from '@/shared/view-section';
 
 interface ProducerEntry {
@@ -76,6 +76,7 @@ export class DataRequestAddProducersComponent {
   // Constants
   protected readonly ButtonVariants = ButtonVariants;
   protected readonly BadgeSize = BadgeSize;
+  protected readonly ModalSize = ModalSize;
 
   // Input properties
   readonly dataRequest = input.required<DataRequestDto>();
