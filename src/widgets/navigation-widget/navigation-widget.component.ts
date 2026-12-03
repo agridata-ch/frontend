@@ -4,7 +4,9 @@ import {
   faChevronLeft,
   faChevronRight,
   faDatabase,
+  faFarm,
   faFileCheck,
+  faFiles,
   faFileSignature,
   faGavel,
   faLayerGroup,
@@ -74,6 +76,12 @@ export class NavigationWidgetComponent {
         icon: faFileCheck,
         route: `/${ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH}`,
       },
+      (this.userRoles()?.includes(USER_ROLES.AGRIDATA_CONSENT_REQUESTS_PRODUCER) ||
+        this.agridataStateService.isImpersonating()) && {
+        label: 'my-farm.pageTitle',
+        icon: faFarm,
+        route: `/${ROUTE_PATHS.MY_FARM_PATH}`,
+      },
       this.userRoles()?.includes(USER_ROLES.AGRIDATA_DATA_REQUESTS_PROVIDER) && {
         label: 'provider.pageTitle',
         icon: faDatabase,
@@ -103,6 +111,12 @@ export class NavigationWidgetComponent {
           label: 'agb-acceptances.pageTitle',
           icon: faFileSignature,
           route: `/${ROUTE_PATHS.AGB_ACCEPTANCES_PATH}`,
+        },
+      this.userRoles()?.includes(USER_ROLES.AGRIDATA_ADMIN) &&
+        !this.agridataStateService.isImpersonating() && {
+          label: 'admin-contract-templates.pageTitle',
+          icon: faFiles,
+          route: `/${ROUTE_PATHS.ADMIN_CONTRACT_TEMPLATES_PATH}`,
         },
       this.userRoles()?.includes(USER_ROLES.AGRIDATA_SUPPORTER) &&
         !this.agridataStateService.isImpersonating() && {

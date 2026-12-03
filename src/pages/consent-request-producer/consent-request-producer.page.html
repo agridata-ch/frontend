@@ -1,20 +1,20 @@
 <app-consent-request-migration-alerts [requests]="consentRequests()" />
 <ng-container *i18n="let t; prefix: 'producer'">
-  <div class="flex gap-3 items-center mb-8">
-    <fa-icon [icon]="fileIcon" size="2xl" />
-    <h1>{{ t('pageTitle') }}</h1>
+  <div class="flex sm:items-center justify-between gap-4 mb-8 flex-col sm:flex-row">
+    <div class="flex gap-3 items-center">
+      <fa-icon [icon]="fileIcon" size="2xl" />
+      <h1>{{ t('pageTitle') }}</h1>
+    </div>
+
+    <app-agridata-button [variant]="ButtonVariants.Tertiary" (handleClick)="navigateToMyFarm()">
+      {{ t('showMyFarm') }}
+    </app-agridata-button>
   </div>
 </ng-container>
-@if (!hasRedirectUrl()) { @if (uidMissing()) {
-<app-alert
-  [type]="AlertType.WARNING"
-  [showCloseButton]="false"
-  class="mb-4"
-  [message]="uidMissingWarning()"
-/>
+@if (uidMissing()) {
+<app-uid-missing-alert />
 }
 <app-error-outlet></app-error-outlet>
-}
 <app-consent-request-table
   [consentRequestAggregations]="consentRequests()"
   (tableRowAction)="navigateToRequest($event)"
@@ -22,17 +22,6 @@
   [aggregationId]="aggregationId()"
 />
 <router-outlet></router-outlet>
-@if (hasRedirectUrl()) {
-<app-modal
-  [open]="showRedirect()"
-  [title]="'errors.consentRequest.modalTitle' | i18n"
-  [showCloseButton]="false"
->
-  <app-error-outlet></app-error-outlet>
-  <div class="text-center" *i18n="let t; prefix: 'producer.redirect'">
-    <app-agridata-button (handleClick)="redirect()"> {{ t('redirectNow') }} </app-agridata-button>
-  </div>
-</app-modal>
-} @if (!showRedirect() && showTourIntro()) {
+@if (showTourIntro()) {
 <app-consent-requests-tour-intro (closeTourIntroCallback)="closeTourIntro()" />
 }

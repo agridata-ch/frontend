@@ -408,7 +408,7 @@ describe('AgridataDatepickerComponent', () => {
     it('should clear the error when a day is picked', () => {
       type('31.04.2025');
       openCalendar();
-      getDayButton('2026-11-05')?.click();
+      fixture.nativeElement.querySelector('[data-date]')?.click();
 
       expect(control.errors).toBeNull();
     });

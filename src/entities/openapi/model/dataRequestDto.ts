@@ -113,6 +113,10 @@ export interface DataRequestDto {
      * Whether this data request also has BUR based consent requests in addition to the purely UID based ones. Derived from the flow codes of the requested data products.
      */
     burPresent: boolean;
+    /**
+     * Contract template version of the current contract revision. Null if there is no contract revision yet.
+     */
+    contractTemplateVersion?: string;
 }
 export namespace DataRequestDto {
 }

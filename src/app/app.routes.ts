@@ -6,6 +6,7 @@ import { HomeRedirectGuard } from '@/app/guards/home-redirect.guard';
 import { ProducerUidGuard } from '@/app/guards/producer-uid.guard';
 import { DefaultLayoutComponent, FullWidthLayoutComponent } from '@/app/layout';
 import { AdminAgbsPageComponent } from '@/pages/admin-agbs-page';
+import { AdminContractTemplatesPageComponent } from '@/pages/admin-contract-templates-page';
 import { AdminPage } from '@/pages/admin-page';
 import { AgbAcceptancesPageComponent } from '@/pages/agb-acceptances-page';
 import { AgbPage } from '@/pages/agb-page';
@@ -20,6 +21,7 @@ import { ForbiddenPage } from '@/pages/forbidden';
 import { ImprintPage } from '@/pages/imprint-page';
 import { LandingPage } from '@/pages/landing-page';
 import { MaintenancePage } from '@/pages/maintenance';
+import { MyFarmPage } from '@/pages/my-farm-page';
 import { NewsArticleDetailPage } from '@/pages/news-article-detail-page';
 import { NoAccessPage } from '@/pages/no-access';
 import { NotFoundPage } from '@/pages/not-found';
@@ -181,6 +183,14 @@ export const routes: Routes = [
     ],
   },
   {
+    path: ROUTE_PATHS.MY_FARM_PATH,
+    title: 'my-farm.pageTitle',
+    component: DefaultLayoutComponent,
+    canActivate: [autoLoginPartialRoutesGuard, AuthorizationGuard],
+    data: { roles: [USER_ROLES.AGRIDATA_CONSENT_REQUESTS_PRODUCER, USER_ROLES.AGRIDATA_SUPPORTER] },
+    children: [{ path: '', component: MyFarmPage, canActivate: [ProducerUidGuard] }],
+  },
+  {
     // consumer routes
     path: ROUTE_PATHS.DATA_REQUESTS_CONSUMER_PATH,
     component: DefaultLayoutComponent,
@@ -258,6 +268,15 @@ export const routes: Routes = [
         children: [{ path: ':agbId', component: AdminAgbFormComponent }],
       },
     ],
+  },
+  {
+    // admin contract templates routes
+    path: ROUTE_PATHS.ADMIN_CONTRACT_TEMPLATES_PATH,
+    title: 'admin-contract-templates.pageTitle',
+    component: DefaultLayoutComponent,
+    canActivate: [autoLoginPartialRoutesGuard, AuthorizationGuard],
+    data: { roles: [USER_ROLES.AGRIDATA_ADMIN] },
+    children: [{ path: '', component: AdminContractTemplatesPageComponent }],
   },
   {
     // agb acceptances overview routes

@@ -1,35 +1,34 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { DataRequestStateEnum } from '@/entities/openapi';
-import { I18nService } from '@/shared/i18n/i18n.service';
+import { formatDate } from '@/shared/date';
+import { I18nPipe } from '@/shared/i18n/i18n.pipe';
 import { AgridataBadgeComponent, BadgeSize } from '@/shared/ui/badge';
 
-import { getStateTranslation } from '../data-request.utils';
 import { getDataRequestStateBadgeVariant } from './data-request-state-badge.model';
 
 /**
  * Badge showing the state of a data request. A pending termination shows the end of the notice period.
  *
- * CommentLastReviewed: 2026-10-19
+ * CommentLastReviewed: 2026-11-30
  */
 @Component({
   selector: 'app-data-request-state-badge',
-  imports: [AgridataBadgeComponent],
+  imports: [AgridataBadgeComponent, I18nPipe],
   templateUrl: './data-request-state-badge.component.html',
   host: { class: 'contents' },
 })
 export class DataRequestStateBadgeComponent {
-  // Injects
-  private readonly i18nService = inject(I18nService);
-
   // Inputs
   readonly size = input<BadgeSize>(BadgeSize.MD);
   readonly stateCode = input<DataRequestStateEnum>();
   readonly terminationPeriodUntil = input<string>();
 
   // Computed Signals
-  protected readonly text = computed(() =>
-    getStateTranslation(this.i18nService, this.stateCode(), this.terminationPeriodUntil()),
-  );
+  protected readonly formattedDate = computed(() => formatDate(this.terminationPeriodUntil()));
+  protected readonly textKey = computed(() => {
+    const stateCode = this.stateCode();
+    return stateCode ? `data-request.stateCode.${stateCode}` : '';
+  });
   protected readonly variant = computed(() => getDataRequestStateBadgeVariant(this.stateCode()));
 }

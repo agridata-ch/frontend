@@ -49,14 +49,14 @@ export class NewsArticleCardComponent {
 
   // Computed Signals
   protected readonly imageUrl = computed(() =>
-    generateMediaUrl(this.article().image.formats?.thumbnail?.url ?? this.article().image.url),
+    generateMediaUrl(this.article().image.formats?.small?.url ?? this.article().image.url),
   );
   protected readonly imageAlt = computed(() =>
     resolveAlt(this.article().imageAlt, this.article().image),
   );
 
   // Methods
-  protected readonly routeToDetail = (slug: string) => {
-    this.router.navigate([ROUTE_PATHS.NEWS_PATH, slug]);
+  protected readonly routeToDetail = async (slug: string) => {
+    await this.router.navigate([ROUTE_PATHS.NEWS_PATH, slug]);
   };
 }

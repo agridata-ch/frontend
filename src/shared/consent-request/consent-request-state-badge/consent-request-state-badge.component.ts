@@ -1,9 +1,8 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { ConsentRequestAggregationStateEnum, ConsentRequestStateEnum } from '@/entities/openapi';
-import { getConsentStateTranslation } from '@/shared/consent-request/consent-request.utils';
 import { formatDate } from '@/shared/date';
-import { I18nService } from '@/shared/i18n/i18n.service';
+import { I18nPipe } from '@/shared/i18n/i18n.pipe';
 import { TooltipDirective } from '@/shared/tooltip';
 import { AgridataBadgeComponent, BadgeSize } from '@/shared/ui/badge';
 
@@ -21,35 +20,30 @@ const DATED_STATES = new Set<string>([
  * Badge showing the state of a consent request or consent-request aggregation. States that carry a
  * decision date (granted, partially granted, declined, legally permitted) get a tooltip when a date is passed.
  *
- * CommentLastReviewed: 2026-10-06
+ * CommentLastReviewed: 2026-11-30
  */
 @Component({
   selector: 'app-consent-request-state-badge',
-  imports: [AgridataBadgeComponent, TooltipDirective],
+  imports: [AgridataBadgeComponent, I18nPipe, TooltipDirective],
   templateUrl: './consent-request-state-badge.component.html',
   host: { class: 'contents' },
 })
 export class ConsentRequestStateBadgeComponent {
-  // Injects
-  private readonly i18nService = inject(I18nService);
-
   // Inputs
   readonly lastStateChangeDate = input<string>();
   readonly size = input<BadgeSize>(BadgeSize.MD);
   readonly stateCode = input<ConsentRequestStateEnum | ConsentRequestAggregationStateEnum>();
 
   // Computed Signals
-  protected readonly text = computed(() =>
-    getConsentStateTranslation(this.i18nService, this.stateCode()),
+  protected readonly formattedDate = computed(() => formatDate(this.lastStateChangeDate()));
+  protected readonly textKey = computed(
+    () => `consent-request.stateCode.${this.stateCode() ?? 'UNKNOWN'}`,
   );
-  protected readonly variant = computed(() => getConsentStateBadgeVariant(this.stateCode()));
-  protected readonly tooltip = computed(() => {
+  protected readonly tooltipKey = computed(() => {
     const stateCode = this.stateCode();
-    if (!stateCode || !DATED_STATES.has(stateCode) || !this.lastStateChangeDate()) {
-      return '';
-    }
-    return this.i18nService.translate(`consent-request.stateCode.tooltip.${stateCode}`, {
-      date: formatDate(this.lastStateChangeDate()),
-    });
+    return stateCode && DATED_STATES.has(stateCode) && this.lastStateChangeDate()
+      ? `consent-request.stateCode.tooltip.${stateCode}`
+      : '';
   });
+  protected readonly variant = computed(() => getConsentStateBadgeVariant(this.stateCode()));
 }
