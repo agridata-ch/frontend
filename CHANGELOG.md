@@ -1,3 +1,24 @@
+## [1.26.0](https://github.com/agridata-ch/frontend/compare/v1.25.1...v1.26.0) (2026-12-03)
+
+### Features
+
+- **consent-request:** improve redirect ux ([9fe7de1](https://github.com/agridata-ch/frontend/commit/9fe7de18386d49cd3251d2c6c9a5c0ce60ab2069)), references [DIGIB2-1756](https://github.com/agridata-ch/frontend/issues/-1756)
+- **contract-signature:** add ContractTemplateOutdated exception ([5d5847d](https://github.com/agridata-ch/frontend/commit/5d5847dfefa8b0e10c3b9f6d53e97fe3d1d8fd10)), references [DIGIB2-1860](https://github.com/agridata-ch/frontend/issues/-1860)
+- **contract-templates:** add admin page for displaying contract template versions ([d90376c](https://github.com/agridata-ch/frontend/commit/d90376c28eed1f6ebb9012f91f46d57bae6f6e75)), references [DIGIB2-1858](https://github.com/agridata-ch/frontend/issues/-1858)
+- **data-product:** hide technical tab's ([be093e9](https://github.com/agridata-ch/frontend/commit/be093e9b6d1b18f7124a5b94fc30b04370fdef3d)), references [DIGIB2-1855](https://github.com/agridata-ch/frontend/issues/-1855)
+- **data-request:** add contract template version to detail view of request ([c6caf9d](https://github.com/agridata-ch/frontend/commit/c6caf9d40ffdc72f24ca8cb572364b733864b624)), references [DIGIB2-1859](https://github.com/agridata-ch/frontend/issues/-1859)
+- **deps:** update renovatebot/github-action action to v47 ([12a0c60](https://github.com/agridata-ch/frontend/commit/12a0c6066f22e56e2afddc490132935fd1114cfd))
+- **deps:** update renovatebot/github-action action to v48 ([1cb9830](https://github.com/agridata-ch/frontend/commit/1cb9830082789c86cfad5702ceadf26e10c15c6f))
+- **my-farm:** add navigation button ([de54a1d](https://github.com/agridata-ch/frontend/commit/de54a1ddba31141f3a56fe7fe326a05fb764dddb)), references [DIGIB2-1827](https://github.com/agridata-ch/frontend/issues/-1827)
+- **my-farm:** add new site my-farm ([2104d88](https://github.com/agridata-ch/frontend/commit/2104d88f28ffbe39d59b06b9a05c969b3ae2812d)), references [DIGIB2-1827](https://github.com/agridata-ch/frontend/issues/-1827)
+- **news-article:** use small instead of thumbnail format ([9f23f13](https://github.com/agridata-ch/frontend/commit/9f23f132b02f94be8a2db0ff2df15bffa8ceda4b)), references [DIGIB2-1923](https://github.com/agridata-ch/frontend/issues/-1923)
+- **wysiwyg:** enhance HTML handling for lists and empty paragraphs ([fbbd4d9](https://github.com/agridata-ch/frontend/commit/fbbd4d9ed1ba6671f542b921e294530d9047ce90)), references [DIGIB2-1897](https://github.com/agridata-ch/frontend/issues/-1897)
+
+### Bug Fixes
+
+- **data-catalog:** fix error handling ([96ef479](https://github.com/agridata-ch/frontend/commit/96ef479fb5e91cf1cf0c866ef973be6d32203ca9)), references [DIGIB2-1882](https://github.com/agridata-ch/frontend/issues/-1882)
+- **state-badges:** fix translation on language switch ([373d68c](https://github.com/agridata-ch/frontend/commit/373d68cd4b24bf159783bcab54aaa2e42809bcbc)), references [DIGIB2-1916](https://github.com/agridata-ch/frontend/issues/-1916)
+
 ## [1.26.0-rc.12](https://github.com/agridata-ch/frontend/compare/v1.26.0-rc.11...v1.26.0-rc.12) (2026-12-02)
 
 ### Features
