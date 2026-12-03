@@ -2,14 +2,14 @@ import { Component, DOCUMENT, effect, inject, signal } from '@angular/core';
 
 import { DebugService } from '@/features/debug/debug.service';
 import { AgridataDatePipe } from '@/shared/date/agridata-date.pipe';
-import { ModalComponent } from '@/shared/ui/modal';
+import { ModalComponent, ModalSize } from '@/shared/ui/modal';
 
 /**
  * Debug component to display error information, requests, and route navigation in a unified log.
  * Activated by pressing Ctrl + Alt + D.
  * Uses ErrorHandlerService, DebugService, and AgridataStateService to fetch and display information.
  *
- * CommentLastReviewed: 2025-10-13
+ * CommentLastReviewed: 2026-12-02
  **/
 @Component({
   selector: 'app-debug',
@@ -19,6 +19,8 @@ import { ModalComponent } from '@/shared/ui/modal';
 export class DebugModalComponent {
   private readonly debugService = inject(DebugService);
   private readonly document = inject(DOCUMENT);
+
+  protected readonly ModalSize = ModalSize;
 
   public debugEnabled = signal(false);
 

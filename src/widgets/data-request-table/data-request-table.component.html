@@ -46,18 +46,13 @@
   [title]="'data-request.table.deleteRequest.title' | i18n"
   [dataTestId]="'delete-request-modal'"
   (closed)="cancelDelete()"
+  *i18n="let t; prefix: 'data-request.table.deleteRequest'"
 >
-  <div class="text-center" *i18n="let t; prefix: 'data-request.table.deleteRequest'">
-    <div class="flex justify-center mb-4">
-      <p>{{ t('description', { title: requestToDeleteTitle() }) }}</p>
-    </div>
-    <div class="flex justify-between gap-2">
-      <app-agridata-button (handleClick)="cancelDelete()" [variant]="ButtonVariants.Secondary">
-        {{ t('cancel') }}
-      </app-agridata-button>
-      <app-agridata-button (handleClick)="deleteRequest()" [variant]="ButtonVariants.Primary">
-        {{ t('delete') }}
-      </app-agridata-button>
-    </div>
-  </div>
+  <p>{{ t('description', { title: requestToDeleteTitle() }) }}</p>
+  <app-agridata-button footer (handleClick)="cancelDelete()" [variant]="ButtonVariants.Secondary">
+    {{ t('cancel') }}
+  </app-agridata-button>
+  <app-agridata-button footer (handleClick)="deleteRequest()" [variant]="ButtonVariants.Primary">
+    {{ t('delete') }}
+  </app-agridata-button>
 </app-modal>

@@ -311,8 +311,7 @@ describe('DataCatalogBlockComponent', () => {
     fixture.detectChanges();
 
     expect(dataProductService.getPublicProductById).toHaveBeenCalledWith('x');
-    // The modal portals itself to document.body, so it is no longer in the component subtree.
-    expect(document.body.querySelector('app-modal > div')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-modal dialog').open).toBe(true);
     expect(TestBed.inject(Location).path()).toContain('x');
   });
 

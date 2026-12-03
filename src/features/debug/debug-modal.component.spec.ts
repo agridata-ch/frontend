@@ -108,8 +108,7 @@ describe('DebugModalComponent', () => {
     component.toggleDebugMode();
     fixture.detectChanges();
 
-    // The modal renders at document.body (it portals itself out of the component subtree).
-    const compiled = document.body;
+    const compiled: HTMLElement = fixture.nativeElement;
     const browserInfo = compiled.querySelector('.bg-gray-50');
 
     expect(browserInfo).toBeTruthy();
@@ -126,8 +125,7 @@ describe('DebugModalComponent', () => {
     component.toggleDebugMode();
     fixture.detectChanges();
 
-    // The modal renders at document.body (it portals itself out of the component subtree).
-    const compiled = document.body;
+    const compiled: HTMLElement = fixture.nativeElement;
     const rows = compiled.querySelectorAll('tbody tr');
 
     expect(rows.length).toBeGreaterThan(0);
@@ -148,8 +146,7 @@ describe('DebugModalComponent', () => {
     component.toggleDebugMode();
     fixture.detectChanges();
 
-    // The modal renders at document.body (it portals itself out of the component subtree).
-    const compiled = document.body;
+    const compiled: HTMLElement = fixture.nativeElement;
     const emptyMessage = compiled.querySelector('tbody tr td');
 
     expect(emptyMessage?.textContent).toContain('No logs available');
@@ -168,8 +165,7 @@ describe('DebugModalComponent', () => {
     component.toggleDebugMode();
     fixture.detectChanges();
 
-    // The modal renders at document.body (it portals itself out of the component subtree).
-    const compiled = document.body;
+    const compiled: HTMLElement = fixture.nativeElement;
     const sourceCells = compiled.querySelectorAll('tbody td:nth-child(2) span');
 
     expect(sourceCells.length).toBeGreaterThan(0);
@@ -185,8 +181,7 @@ describe('DebugModalComponent', () => {
     component.toggleDebugMode();
     fixture.detectChanges();
 
-    // The modal renders at document.body (it portals itself out of the component subtree).
-    const compiled = document.body;
+    const compiled: HTMLElement = fixture.nativeElement;
     const timestampCells = compiled.querySelectorAll('tbody td:first-child');
 
     expect(timestampCells.length).toBeGreaterThan(0);
@@ -198,8 +193,7 @@ describe('DebugModalComponent', () => {
     expect(component.debugEnabled()).toBe(false);
     fixture.detectChanges();
 
-    // The modal renders at document.body (it portals itself out of the component subtree).
-    const compiled = document.body;
+    const compiled: HTMLElement = fixture.nativeElement;
     const modal = compiled.querySelector('app-modal');
 
     expect(modal).toBeFalsy();
@@ -210,8 +204,7 @@ describe('DebugModalComponent', () => {
     expect(component.debugEnabled()).toBe(true);
     fixture.detectChanges();
 
-    // The modal renders at document.body (it portals itself out of the component subtree).
-    const compiled = document.body;
+    const compiled: HTMLElement = fixture.nativeElement;
     const modal = compiled.querySelector('app-modal');
 
     expect(modal).toBeTruthy();
