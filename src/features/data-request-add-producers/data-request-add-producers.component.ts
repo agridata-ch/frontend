@@ -37,7 +37,6 @@ interface ProducerEntry {
   key: string;
   bur?: string;
   existing: boolean;
-  stateCode?: ConsentRequestStateEnum;
 }
 
 /**
@@ -46,11 +45,12 @@ interface ProducerEntry {
  * UID's authorized BURs alongside the consent requests that already exist for that UID, and shows
  * one selectable entry per still-missing producer, preselecting a searched BUR. When the data
  * request has no BUR products, or the UID has no BURs (shown as a hint in the BUR list), the entry
- * is the UID itself and is flagged if already added.
+ * is the UID itself and is flagged if already added. Withdrawn consent requests don't count as
+ * added, so those producers can be added again.
  * Submitting creates the consent requests for the selected producers, shows a toast and closes the
  * modal.
  *
- * CommentLastReviewed: 2026-11-11
+ * CommentLastReviewed: 2026-12-07
  */
 @Component({
   selector: 'app-data-request-add-producers',
@@ -150,6 +150,13 @@ export class DataRequestAddProducersComponent {
     this.lookupResource.value().burs.filter((bur): bur is BurDto & { bur: string } => !!bur.bur),
   );
 
+  // Withdrawn consent requests are ignored, so their producers can be added again.
+  private readonly activeConsents = computed(() =>
+    this.lookupResource
+      .value()
+      .existing.filter((consent) => consent.stateCode !== ConsentRequestStateEnum.Withdrawn),
+  );
+
   protected readonly hasNoBurs = computed(
     () => this.ready() && !!this.dataRequest().burPresent && this.burs().length === 0,
   );
@@ -162,21 +169,18 @@ export class DataRequestAddProducersComponent {
   protected readonly entries = computed<ProducerEntry[]>(() => {
     if (!this.ready()) return [];
 
-    const { uid, existing } = this.lookupResource.value();
+    const { uid } = this.lookupResource.value();
+    const consents = this.activeConsents();
 
     if (this.usesUidEntry()) {
-      return [{ key: uid, existing: existing.length > 0, stateCode: existing[0]?.stateCode }];
+      return [{ key: uid, existing: consents.length > 0 }];
     }
 
-    return this.burs().map((bur) => {
-      const consent = existing.find((entry) => entry.dataProducerBur === bur.bur);
-      return {
-        key: bur.bur,
-        bur: bur.bur,
-        existing: !!consent,
-        stateCode: consent?.stateCode,
-      };
-    });
+    return this.burs().map((bur) => ({
+      key: bur.bur,
+      bur: bur.bur,
+      existing: consents.some((consent) => consent.dataProducerBur === bur.bur),
+    }));
   });
 
   protected readonly selectableEntries = computed(() =>
@@ -214,9 +218,8 @@ export class DataRequestAddProducersComponent {
   protected readonly badgeState = computed<ConsentRequestAggregationStateEnum | undefined>(() => {
     if (!this.ready()) return undefined;
 
-    const states = this.lookupResource
-      .value()
-      .existing.map((consent) => consent.stateCode)
+    const states = this.activeConsents()
+      .map((consent) => consent.stateCode)
       .filter((state): state is ConsentRequestStateEnum => !!state);
     if (states.length === 0) return undefined;
 

@@ -250,15 +250,23 @@ describe('DataRequestAddProducersComponent', () => {
       expect(entries.find((entry) => entry.bur === '99999')?.existing).toBe(false);
     });
 
-    it('should carry the consent stateCode of each existing entry', async () => {
+    it('should offer a BUR with a withdrawn consent again and submit it', async () => {
+      dataRequestService.getConsentRequestsOfDataRequestAndUid.mockResolvedValue([
+        consent('11111', ConsentRequestStateEnum.Granted),
+        consent('99999', ConsentRequestStateEnum.Withdrawn),
+      ]);
       await createComponent(withBur);
       await search(UID);
 
-      const entries = component['entries']();
-      expect(entries.find((entry) => entry.bur === '11111')?.stateCode).toBe(
-        ConsentRequestStateEnum.Granted,
+      expect(component['selectableEntries']().map((entry) => entry.key)).toEqual(['99999']);
+
+      component['toggleAll']();
+      await component['addProducers']();
+
+      expect(dataRequestService.createConsentRequestsForDataRequest).toHaveBeenCalledWith(
+        withBur.id,
+        { uid: UID, burs: ['99999'] },
       );
-      expect(entries.find((entry) => entry.bur === '99999')?.stateCode).toBeUndefined();
     });
 
     it('should count only selected, non-existing entries', async () => {
@@ -332,7 +340,7 @@ describe('DataRequestAddProducersComponent', () => {
       await search(UID);
 
       expect(component['hasNoBurs']()).toBe(true);
-      expect(component['entries']()).toEqual([{ key: UID, existing: false, stateCode: undefined }]);
+      expect(component['entries']()).toEqual([{ key: UID, existing: false }]);
       expect(component['selectedCount']()).toBe(1);
     });
 
@@ -357,6 +365,18 @@ describe('DataRequestAddProducersComponent', () => {
 
       expect(component['entries']()[0].existing).toBe(true);
       expect(component['selectedCount']()).toBe(0);
+    });
+
+    it('should offer the UID again when its consents were withdrawn', async () => {
+      dataRequestService.getConsentRequestsOfDataRequestAndUid.mockResolvedValue([
+        consent('', ConsentRequestStateEnum.Withdrawn),
+      ]);
+      await createComponent(withBur);
+      await search(UID);
+
+      expect(component['entries']()[0].existing).toBe(false);
+      expect(component['selectedCount']()).toBe(1);
+      expect(component['badgeState']()).toBeUndefined();
     });
 
     it('should not flag missing BURs when the data request has no BUR products', async () => {
