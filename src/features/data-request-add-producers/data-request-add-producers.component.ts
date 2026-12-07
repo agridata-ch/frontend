@@ -37,7 +37,6 @@ interface ProducerEntry {
   key: string;
   bur?: string;
   existing: boolean;
-  stateCode?: ConsentRequestStateEnum;
 }
 
 /**
@@ -150,6 +149,13 @@ export class DataRequestAddProducersComponent {
     this.lookupResource.value().burs.filter((bur): bur is BurDto & { bur: string } => !!bur.bur),
   );
 
+  // Withdrawn consent requests are ignored, so their producers can be added again.
+  private readonly activeConsents = computed(() =>
+    this.lookupResource
+      .value()
+      .existing.filter((consent) => consent.stateCode !== ConsentRequestStateEnum.Withdrawn),
+  );
+
   protected readonly hasNoBurs = computed(
     () => this.ready() && !!this.dataRequest().burPresent && this.burs().length === 0,
   );
@@ -162,21 +168,18 @@ export class DataRequestAddProducersComponent {
   protected readonly entries = computed<ProducerEntry[]>(() => {
     if (!this.ready()) return [];
 
-    const { uid, existing } = this.lookupResource.value();
+    const { uid } = this.lookupResource.value();
+    const consents = this.activeConsents();
 
     if (this.usesUidEntry()) {
-      return [{ key: uid, existing: existing.length > 0, stateCode: existing[0]?.stateCode }];
+      return [{ key: uid, existing: consents.length > 0 }];
     }
 
-    return this.burs().map((bur) => {
-      const consent = existing.find((entry) => entry.dataProducerBur === bur.bur);
-      return {
-        key: bur.bur,
-        bur: bur.bur,
-        existing: !!consent,
-        stateCode: consent?.stateCode,
-      };
-    });
+    return this.burs().map((bur) => ({
+      key: bur.bur,
+      bur: bur.bur,
+      existing: consents.some((consent) => consent.dataProducerBur === bur.bur),
+    }));
   });
 
   protected readonly selectableEntries = computed(() =>
@@ -214,9 +217,8 @@ export class DataRequestAddProducersComponent {
   protected readonly badgeState = computed<ConsentRequestAggregationStateEnum | undefined>(() => {
     if (!this.ready()) return undefined;
 
-    const states = this.lookupResource
-      .value()
-      .existing.map((consent) => consent.stateCode)
+    const states = this.activeConsents()
+      .map((consent) => consent.stateCode)
       .filter((state): state is ConsentRequestStateEnum => !!state);
     if (states.length === 0) return undefined;
 
@@ -269,7 +271,7 @@ export class DataRequestAddProducersComponent {
 
     this.isSubmitting.set(true);
     await this.dataRequestService
-      .createConsentRequestsForDataRequest(this.dataRequest().id, { uid, burs })
+      .openConsentRequestsForUid(this.dataRequest().id, uid, burs)
       .then(() => {
         this.toastService.show(
           this.i18nService.translate(`${prefix}.success.title`),

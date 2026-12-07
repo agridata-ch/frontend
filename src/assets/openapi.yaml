@@ -357,6 +357,17 @@ components:
           items:
             $ref: "#/components/schemas/ConsentRequestStateDto"
           description: List of consent requests included in this aggregation
+    ConsentRequestChangeEnum:
+      description: |
+        How opening changed the consent request:
+        - CREATED: The consent request did not exist and has been created
+        - REOPENED: The consent request was withdrawn and has been reopened
+        - EXISTING: The consent request already existed and was neither created nor reopened
+      type: string
+      enum:
+      - CREATED
+      - REOPENED
+      - EXISTING
     ConsentRequestCleanupResultDto:
       description: Data transfer object representing the result of a consent request
         cleanup run
@@ -411,32 +422,6 @@ components:
           - Testorganisation AG
         stateCode:
           $ref: "#/components/schemas/ConsentRequestStateEnum"
-    ConsentRequestCreatedDto:
-      description: Data transfer object representing a consent request that has been
-        created
-      type: object
-      required:
-      - id
-      - dataProducerUid
-      properties:
-        id:
-          $ref: "#/components/schemas/UUID"
-          description: Unique identifier of the consent request
-          type: string
-          examples:
-          - 3fa85f64-5717-4562-b3fc-2c963f66afa6
-        dataProducerUid:
-          type: string
-          description: UID of the data producer
-          examples:
-          - CHE123456789
-        dataProducerBur:
-          type: string
-          description: BUR of the data producer
-          examples:
-          - A12345678
-        isCreated:
-          type: boolean
     ConsentRequestFundamentalViewDto:
       description: Data transfer object representing a consent request
       type: object
@@ -491,6 +476,36 @@ components:
           - 2025-06-16T11:04:51.823889
           description: Date and time of the most recent modification to the consent
             request
+    ConsentRequestOpenedDto:
+      description: "Data transfer object representing a consent request of an open\
+        \ call, along with how the call changed it. A UID consent request with BUR\
+        \ consent requests takes its state from them instead, so it may stay WITHDRAWN."
+      type: object
+      required:
+      - id
+      - dataProducerUid
+      - change
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+          description: Unique identifier of the consent request
+          type: string
+          examples:
+          - 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        dataProducerUid:
+          type: string
+          description: UID of the data producer
+          examples:
+          - CHE123456789
+        dataProducerBur:
+          type: string
+          description: BUR of the data producer
+          examples:
+          - A12345678
+        change:
+          $ref: "#/components/schemas/ConsentRequestChangeEnum"
+          description: How opening changed the consent request
+          type: string
     ConsentRequestProducerViewDto:
       description: Data transfer object representing a consent request
       deprecated: true
@@ -928,40 +943,6 @@ components:
           $ref: "#/components/schemas/LocalDate"
         validTo:
           $ref: "#/components/schemas/LocalDate"
-    CreateConsentRequestDto:
-      type: object
-      required:
-      - dataRequestId
-      - uid
-      properties:
-        dataRequestId:
-          $ref: "#/components/schemas/UUID"
-        uid:
-          type: string
-    CreateConsentRequestsForUidDto:
-      description: Data transfer object used to create consent requests for a data
-        producer UID and optionally its BURs
-      type: object
-      required:
-      - uid
-      - burs
-      properties:
-        uid:
-          type: string
-          description: UID of the data producer
-          examples:
-          - CHE101000001
-          pattern: "^(CHE|ZZZ)\\d{9}$"
-        burs:
-          type: array
-          items:
-            type: string
-            pattern: "^[A-Za-z0-9]{8,9}$"
-          description: "BURs of the data producer. Required, but may be empty. Every\
-            \ BUR must belong to the UID in AGIS."
-          examples:
-          - - A12345678
-            - A12345679
     DataProductDescriptionDto:
       type: object
       properties:
@@ -2176,6 +2157,43 @@ components:
             type: string
             format: uuid
             pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+    OpenConsentRequestsForUidDto:
+      description: Data transfer object used to open consent requests for a data producer
+        UID and optionally its BURs
+      type: object
+      properties:
+        burs:
+          type: array
+          items:
+            type: string
+            pattern: "^[A-Za-z0-9]{8,9}$"
+          description: "Optional BURs of the data producer. Without BURs, only the\
+            \ UID consent request is opened. With BURs, their consent requests are\
+            \ opened as well, and the UID consent request then takes its state from\
+            \ them. BURs may only be provided if the data request contains at least\
+            \ one BUR-based data product, and each must belong to the UID in AGIS."
+          examples:
+          - - A12345678
+            - A12345679
+    OpenConsentRequestsForUidsDto:
+      description: Data transfer object used to open consent requests for several
+        data producer UIDs and all their BURs
+      type: object
+      required:
+      - uids
+      properties:
+        uids:
+          type: array
+          items:
+            type: string
+            pattern: "^(CHE|ZZZ)\\d{9}$"
+          description: UIDs of the data producer. Each must be accessible to the current
+            user.
+          examples:
+          - - CHE101000001
+            - CHE101000002
+          maxItems: 50
+          minItems: 1
     OtpChallengeDto:
       type: object
       properties:
@@ -3224,52 +3242,6 @@ paths:
       x-api-subset:
       - Mobile App
       - agridata.ch Web App
-    post:
-      description: "Creates consent requests for given uids, provided the user actually\
-        \ has access to those uids."
-      operationId: createConsentRequests
-      tags:
-      - Consent Requests
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: "#/components/schemas/CreateConsentRequestDto"
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ConsentRequestCreatedDto"
-        "401":
-          description: Not Authorized
-        "403":
-          description: Not Allowed
-        "400":
-          description: Bad Request
-        "500":
-          description: "Internal server error: unexpected error"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExceptionDto"
-        "404":
-          description: The resource or element was not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExceptionDto"
-      summary: Create Consent Requests
-      security:
-      - SecurityScheme:
-        - agridata.ch.Agridata_Einwilliger
-      x-api-subset: agridata.ch Web App
   /api/agreement/v1/consent-requests/cleanup:
     post:
       description: "Triggers the consent request cleanup that otherwise runs as a\
@@ -3366,10 +3338,13 @@ paths:
       x-api-subset: agridata.ch Web App
   /api/agreement/v1/consent-requests/{id}/status:
     put:
-      description: "Updates the status of a specific consent request. Withdrawing\
-        \ is only accessible to the data consumer owning the related data request,\
-        \ all other status changes only to the data producer assigned to the consent\
-        \ request."
+      description: "Updates the status of a specific consent request. The data consumer\
+        \ owning the related data request may withdraw it (to WITHDRAWN) and reopen\
+        \ a withdrawn one (to OPENED). The data producer assigned to the consent request\
+        \ may grant or decline it and undo that decision shortly afterwards. A withdrawn\
+        \ consent request is not found for the data producer. UID consent requests\
+        \ with BUR consent requests cannot be changed directly, as they take their\
+        \ state from them."
       operationId: updateConsentRequestStatus
       tags:
       - Consent Requests
@@ -3918,6 +3893,65 @@ paths:
       - SecurityScheme:
         - agridata.ch.Agridata_Admin
       x-api-subset: agridata.ch Web App
+  /api/agreement/v1/data-requests/{dataRequestId}/consent-requests/open:
+    put:
+      description: "Opens the consent requests of the given data producer UIDs for\
+        \ a data request, each with all its BURs in AGIS if the data request contains\
+        \ BUR-based data products: missing ones are created, withdrawn ones are reopened,\
+        \ all others stay as they are. A UID consent request with BUR consent requests\
+        \ takes its state from them and is never reopened directly. A repeated call\
+        \ is a no-op. Either all UIDs are opened or none. Returns one entry per consent\
+        \ request, with how it was changed. Accessible to the data producer with access\
+        \ to all UIDs."
+      operationId: openConsentRequestsForUids
+      tags:
+      - Data Requests
+      parameters:
+      - description: The UUID of the data request
+        example: 3da3a459-d3c2-48af-b8d0-02bc95146468
+        name: dataRequestId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenConsentRequestsForUidsDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsentRequestOpenedDto"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+        "400":
+          description: Bad Request
+        "500":
+          description: "Internal server error: unexpected error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+        "404":
+          description: The resource or element was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      summary: Open Consent Requests For Uids
+      security:
+      - SecurityScheme:
+        - agridata.ch.Agridata_Einwilliger
+      x-api-subset: agridata.ch Web App
   /api/agreement/v1/data-requests/{id}:
     put:
       description: Updates the details of an existing data request. Only accessible
@@ -4158,64 +4192,6 @@ paths:
       - agridata.ch Web App
       - Data Provider
       - Data Consumer
-    post:
-      description: "Creates the consent requests of a single data producer UID for\
-        \ a data request. A UID-based consent request is created if it does not exist\
-        \ yet. BURs may only be provided if the data request contains at least one\
-        \ BUR-based data product. When BURs are provided, they are validated against\
-        \ the UID's BURs in AGIS and a BUR-based consent request is created for each\
-        \ of them. Accessible to the consumer who owns the data request."
-      operationId: createConsentRequestsForDataRequest
-      tags:
-      - Data Requests
-      parameters:
-      - description: The UUID of the data request
-        example: 3da3a459-d3c2-48af-b8d0-02bc95146468
-        name: id
-        in: path
-        required: true
-        schema:
-          $ref: "#/components/schemas/UUID"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateConsentRequestsForUidDto"
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ConsentRequestCreatedDto"
-        "401":
-          description: Not Authorized
-        "403":
-          description: Not Allowed
-        "400":
-          description: Bad Request
-        "500":
-          description: "Internal server error: unexpected error"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExceptionDto"
-        "404":
-          description: The resource or element was not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExceptionDto"
-      summary: Create Consent Requests For Data Request
-      security:
-      - SecurityScheme:
-        - agridata.ch.Agridata_Datenbezueger
-      x-api-subset:
-      - agridata.ch Web App
-      - Data Consumer
   /api/agreement/v1/data-requests/{id}/consent-requests/export:
     get:
       description: "Exports the consent requests of a data request as CSV (semicolon-separated,\
@@ -4320,6 +4296,76 @@ paths:
       - SecurityScheme:
         - agridata.ch.Agridata_Datenbezueger
       x-api-subset: agridata.ch Web App
+  /api/agreement/v1/data-requests/{id}/consent-requests/{uid}/open:
+    put:
+      description: "Opens the consent requests of a single data producer UID and the\
+        \ given BURs for a data request: missing ones are created, withdrawn ones\
+        \ are reopened, all others stay as they are. A repeated call is a no-op. The\
+        \ body is optional. Without BURs, only the UID consent request is opened.\
+        \ A UID consent request with BUR consent requests takes its state from them\
+        \ and is never reopened directly. BURs may only be provided if the data request\
+        \ contains BUR-based data products, and must belong to the UID in AGIS. Returns\
+        \ one entry per consent request, with how it was changed. Accessible to the\
+        \ consumer who owns the data request."
+      operationId: openConsentRequestsForUid
+      tags:
+      - Data Requests
+      parameters:
+      - description: The UUID of the data request
+        example: 3da3a459-d3c2-48af-b8d0-02bc95146468
+        name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - description: The UID of the data producer
+        example: CHE123456789
+        name: uid
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: "^(CHE|ZZZ)\\d{9}$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenConsentRequestsForUidDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsentRequestOpenedDto"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+        "400":
+          description: Bad Request
+        "500":
+          description: "Internal server error: unexpected error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+        "404":
+          description: The resource or element was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      summary: Open Consent Requests For Uid
+      security:
+      - SecurityScheme:
+        - agridata.ch.Agridata_Datenbezueger
+      x-api-subset:
+      - agridata.ch Web App
+      - Data Consumer
   /api/agreement/v1/data-requests/{id}/logo:
     put:
       description: Updates the logo of a specific data request. Only accessible to
@@ -7186,7 +7232,7 @@ paths:
       - Info Resource
 info:
   title: agridata.ch API
-  version: 1.25.0-rc.2
+  version: 1.25.0-rc.1
   description: |-
     This API provides access to the agridata.ch data exchange platform, enabling Users to discover, request, approve, and manage data sharing agreements.
 

@@ -19,13 +19,11 @@ import { Observable }                                        from 'rxjs';
 // @ts-ignore
 import { ConsentRequestConsumerViewV2Dto } from '../model/consentRequestConsumerViewV2Dto';
 // @ts-ignore
-import { ConsentRequestCreatedDto } from '../model/consentRequestCreatedDto';
-// @ts-ignore
 import { ConsentRequestFundamentalViewDto } from '../model/consentRequestFundamentalViewDto';
 // @ts-ignore
-import { ConsentRequestStatusSummaryDto } from '../model/consentRequestStatusSummaryDto';
+import { ConsentRequestOpenedDto } from '../model/consentRequestOpenedDto';
 // @ts-ignore
-import { CreateConsentRequestsForUidDto } from '../model/createConsentRequestsForUidDto';
+import { ConsentRequestStatusSummaryDto } from '../model/consentRequestStatusSummaryDto';
 // @ts-ignore
 import { DataRequestDto } from '../model/dataRequestDto';
 // @ts-ignore
@@ -38,6 +36,10 @@ import { DataRequestUpdateDto } from '../model/dataRequestUpdateDto';
 import { DataRequestValidRedirectUriRegexUpdateDto } from '../model/dataRequestValidRedirectUriRegexUpdateDto';
 // @ts-ignore
 import { ExceptionDto } from '../model/exceptionDto';
+// @ts-ignore
+import { OpenConsentRequestsForUidDto } from '../model/openConsentRequestsForUidDto';
+// @ts-ignore
+import { OpenConsentRequestsForUidsDto } from '../model/openConsentRequestsForUidsDto';
 // @ts-ignore
 import { PageResponseDtoConsentRequestFundamentalViewDto } from '../model/pageResponseDtoConsentRequestFundamentalViewDto';
 // @ts-ignore
@@ -57,77 +59,6 @@ export class DataRequestsService extends BaseService {
 
     constructor(protected httpClient: HttpClient, @Optional() @Inject(BASE_PATH) basePath: string|string[], @Optional() configuration?: Configuration) {
         super(basePath, configuration);
-    }
-
-    /**
-     * Create Consent Requests For Data Request
-     * Creates the consent requests of a single data producer UID for a data request. A UID-based consent request is created if it does not exist yet. BURs may only be provided if the data request contains at least one BUR-based data product. When BURs are provided, they are validated against the UID\&#39;s BURs in AGIS and a BUR-based consent request is created for each of them. Accessible to the consumer who owns the data request.
-     * @param id The UUID of the data request
-     * @param createConsentRequestsForUidDto 
-     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
-     * @param reportProgress flag to report request and response progress.
-     */
-    public createConsentRequestsForDataRequest(id: string, createConsentRequestsForUidDto: CreateConsentRequestsForUidDto, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ConsentRequestCreatedDto>>;
-    public createConsentRequestsForDataRequest(id: string, createConsentRequestsForUidDto: CreateConsentRequestsForUidDto, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ConsentRequestCreatedDto>>>;
-    public createConsentRequestsForDataRequest(id: string, createConsentRequestsForUidDto: CreateConsentRequestsForUidDto, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ConsentRequestCreatedDto>>>;
-    public createConsentRequestsForDataRequest(id: string, createConsentRequestsForUidDto: CreateConsentRequestsForUidDto, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (id === null || id === undefined) {
-            throw new Error('Required parameter id was null or undefined when calling createConsentRequestsForDataRequest.');
-        }
-        if (createConsentRequestsForUidDto === null || createConsentRequestsForUidDto === undefined) {
-            throw new Error('Required parameter createConsentRequestsForUidDto was null or undefined when calling createConsentRequestsForDataRequest.');
-        }
-
-        let localVarHeaders = this.defaultHeaders;
-
-        // authentication (SecurityScheme) required
-
-        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
-        ]);
-        if (localVarHttpHeaderAcceptSelected !== undefined) {
-            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
-        }
-
-        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
-
-        const localVarTransferCache: boolean = options?.transferCache ?? true;
-
-
-        // to determine the Content-Type header
-        const consumes: string[] = [
-            'application/json'
-        ];
-        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
-        if (httpContentTypeSelected !== undefined) {
-            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
-        }
-
-        let responseType_: 'text' | 'json' | 'blob' = 'json';
-        if (localVarHttpHeaderAcceptSelected) {
-            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
-                responseType_ = 'text';
-            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
-                responseType_ = 'json';
-            } else {
-                responseType_ = 'blob';
-            }
-        }
-
-        let localVarPath = `/api/agreement/v1/data-requests/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/consent-requests`;
-        const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<ConsentRequestCreatedDto>>('post', `${basePath}${localVarPath}`,
-            {
-                context: localVarHttpContext,
-                body: createConsentRequestsForUidDto,
-                responseType: <any>responseType_,
-                ...(withCredentials ? { withCredentials } : {}),
-                headers: localVarHeaders,
-                observe: observe,
-                transferCache: localVarTransferCache,
-                reportProgress: reportProgress
-            }
-        );
     }
 
     /**
@@ -697,6 +628,152 @@ export class DataRequestsService extends BaseService {
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                transferCache: localVarTransferCache,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Open Consent Requests For Uid
+     * Opens the consent requests of a single data producer UID and the given BURs for a data request: missing ones are created, withdrawn ones are reopened, all others stay as they are. A repeated call is a no-op. The body is optional. Without BURs, only the UID consent request is opened. A UID consent request with BUR consent requests takes its state from them and is never reopened directly. BURs may only be provided if the data request contains BUR-based data products, and must belong to the UID in AGIS. Returns one entry per consent request, with how it was changed. Accessible to the consumer who owns the data request.
+     * @param id The UUID of the data request
+     * @param uid The UID of the data producer
+     * @param openConsentRequestsForUidDto 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public openConsentRequestsForUid(id: string, uid: string, openConsentRequestsForUidDto: OpenConsentRequestsForUidDto, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ConsentRequestOpenedDto>>;
+    public openConsentRequestsForUid(id: string, uid: string, openConsentRequestsForUidDto: OpenConsentRequestsForUidDto, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ConsentRequestOpenedDto>>>;
+    public openConsentRequestsForUid(id: string, uid: string, openConsentRequestsForUidDto: OpenConsentRequestsForUidDto, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ConsentRequestOpenedDto>>>;
+    public openConsentRequestsForUid(id: string, uid: string, openConsentRequestsForUidDto: OpenConsentRequestsForUidDto, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling openConsentRequestsForUid.');
+        }
+        if (uid === null || uid === undefined) {
+            throw new Error('Required parameter uid was null or undefined when calling openConsentRequestsForUid.');
+        }
+        if (openConsentRequestsForUidDto === null || openConsentRequestsForUidDto === undefined) {
+            throw new Error('Required parameter openConsentRequestsForUidDto was null or undefined when calling openConsentRequestsForUid.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (SecurityScheme) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/agreement/v1/data-requests/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/consent-requests/${this.configuration.encodeParam({name: "uid", value: uid, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/open`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<ConsentRequestOpenedDto>>('put', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: openConsentRequestsForUidDto,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                transferCache: localVarTransferCache,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Open Consent Requests For Uids
+     * Opens the consent requests of the given data producer UIDs for a data request, each with all its BURs in AGIS if the data request contains BUR-based data products: missing ones are created, withdrawn ones are reopened, all others stay as they are. A UID consent request with BUR consent requests takes its state from them and is never reopened directly. A repeated call is a no-op. Either all UIDs are opened or none. Returns one entry per consent request, with how it was changed. Accessible to the data producer with access to all UIDs.
+     * @param dataRequestId The UUID of the data request
+     * @param openConsentRequestsForUidsDto 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public openConsentRequestsForUids(dataRequestId: string, openConsentRequestsForUidsDto: OpenConsentRequestsForUidsDto, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ConsentRequestOpenedDto>>;
+    public openConsentRequestsForUids(dataRequestId: string, openConsentRequestsForUidsDto: OpenConsentRequestsForUidsDto, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ConsentRequestOpenedDto>>>;
+    public openConsentRequestsForUids(dataRequestId: string, openConsentRequestsForUidsDto: OpenConsentRequestsForUidsDto, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ConsentRequestOpenedDto>>>;
+    public openConsentRequestsForUids(dataRequestId: string, openConsentRequestsForUidsDto: OpenConsentRequestsForUidsDto, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (dataRequestId === null || dataRequestId === undefined) {
+            throw new Error('Required parameter dataRequestId was null or undefined when calling openConsentRequestsForUids.');
+        }
+        if (openConsentRequestsForUidsDto === null || openConsentRequestsForUidsDto === undefined) {
+            throw new Error('Required parameter openConsentRequestsForUidsDto was null or undefined when calling openConsentRequestsForUids.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (SecurityScheme) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/agreement/v1/data-requests/${this.configuration.encodeParam({name: "dataRequestId", value: dataRequestId, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/consent-requests/open`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<ConsentRequestOpenedDto>>('put', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: openConsentRequestsForUidsDto,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

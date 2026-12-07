@@ -93,7 +93,6 @@ export type MockDataRequestService = Mockify<DataRequestService>;
 export function createMockDataRequestService(): MockDataRequestService {
   return {
     approveDataRequest: vi.fn().mockResolvedValue(mockDataRequests[0]),
-    createConsentRequestsForDataRequest: vi.fn().mockResolvedValue([]),
     createDataRequest: vi.fn().mockResolvedValue(mockDataRequests[0]),
     deleteDataRequest: vi.fn().mockResolvedValue(undefined),
     fetchDataRequest: vi.fn(),
@@ -102,6 +101,8 @@ export function createMockDataRequestService(): MockDataRequestService {
     fetchProducersMetadata: vi.fn().mockResolvedValue(mockConsentRequestStatusSummary),
     getConsentRequestsOfDataRequest: vi.fn().mockResolvedValue(mockConsentRequestsPage),
     getConsentRequestsOfDataRequestAndUid: vi.fn().mockResolvedValue(mockConsentRequestsPage.items),
+    openConsentRequestsForUid: vi.fn().mockResolvedValue([]),
+    openConsentRequestsForUids: vi.fn().mockResolvedValue([]),
     retreatDataRequest: vi.fn().mockResolvedValue(mockDataRequests[0]),
     activateDataRequest: vi.fn().mockResolvedValue(mockDataRequests[0]),
     pauseDataRequest: vi.fn().mockResolvedValue(mockDataRequests[0]),

@@ -193,10 +193,9 @@ describe('DataRequestAddProducersComponent', () => {
 
       await component['addProducers']();
 
-      expect(dataRequestService.createConsentRequestsForDataRequest).toHaveBeenCalledWith(
-        withBur.id,
-        { uid: UID, burs: [BUR] },
-      );
+      expect(dataRequestService.openConsentRequestsForUid).toHaveBeenCalledWith(withBur.id, UID, [
+        BUR,
+      ]);
     });
 
     it('should not preselect the searched BUR when it was already added', async () => {
@@ -250,15 +249,22 @@ describe('DataRequestAddProducersComponent', () => {
       expect(entries.find((entry) => entry.bur === '99999')?.existing).toBe(false);
     });
 
-    it('should carry the consent stateCode of each existing entry', async () => {
+    it('should offer a BUR with a withdrawn consent again and submit it', async () => {
+      dataRequestService.getConsentRequestsOfDataRequestAndUid.mockResolvedValue([
+        consent('11111', ConsentRequestStateEnum.Granted),
+        consent('99999', ConsentRequestStateEnum.Withdrawn),
+      ]);
       await createComponent(withBur);
       await search(UID);
 
-      const entries = component['entries']();
-      expect(entries.find((entry) => entry.bur === '11111')?.stateCode).toBe(
-        ConsentRequestStateEnum.Granted,
-      );
-      expect(entries.find((entry) => entry.bur === '99999')?.stateCode).toBeUndefined();
+      expect(component['selectableEntries']().map((entry) => entry.key)).toEqual(['99999']);
+
+      component['toggleAll']();
+      await component['addProducers']();
+
+      expect(dataRequestService.openConsentRequestsForUid).toHaveBeenCalledWith(withBur.id, UID, [
+        '99999',
+      ]);
     });
 
     it('should count only selected, non-existing entries', async () => {
@@ -332,7 +338,7 @@ describe('DataRequestAddProducersComponent', () => {
       await search(UID);
 
       expect(component['hasNoBurs']()).toBe(true);
-      expect(component['entries']()).toEqual([{ key: UID, existing: false, stateCode: undefined }]);
+      expect(component['entries']()).toEqual([{ key: UID, existing: false }]);
       expect(component['selectedCount']()).toBe(1);
     });
 
@@ -342,9 +348,10 @@ describe('DataRequestAddProducersComponent', () => {
 
       await component['addProducers']();
 
-      expect(dataRequestService.createConsentRequestsForDataRequest).toHaveBeenCalledWith(
+      expect(dataRequestService.openConsentRequestsForUid).toHaveBeenCalledWith(
         withBur.id,
-        { uid: UID, burs: [] },
+        UID,
+        [],
       );
     });
 
@@ -357,6 +364,18 @@ describe('DataRequestAddProducersComponent', () => {
 
       expect(component['entries']()[0].existing).toBe(true);
       expect(component['selectedCount']()).toBe(0);
+    });
+
+    it('should offer the UID again when its consents were withdrawn', async () => {
+      dataRequestService.getConsentRequestsOfDataRequestAndUid.mockResolvedValue([
+        consent('', ConsentRequestStateEnum.Withdrawn),
+      ]);
+      await createComponent(withBur);
+      await search(UID);
+
+      expect(component['entries']()[0].existing).toBe(false);
+      expect(component['selectedCount']()).toBe(1);
+      expect(component['badgeState']()).toBeUndefined();
     });
 
     it('should not flag missing BURs when the data request has no BUR products', async () => {
@@ -414,10 +433,9 @@ describe('DataRequestAddProducersComponent', () => {
 
       await component['addProducers']();
 
-      expect(dataRequestService.createConsentRequestsForDataRequest).toHaveBeenCalledWith(
-        withBur.id,
-        { uid: UID, burs: ['99999'] },
-      );
+      expect(dataRequestService.openConsentRequestsForUid).toHaveBeenCalledWith(withBur.id, UID, [
+        '99999',
+      ]);
     });
 
     it('should send an empty BUR list when the data request has no BUR products', async () => {
@@ -427,9 +445,10 @@ describe('DataRequestAddProducersComponent', () => {
 
       await component['addProducers']();
 
-      expect(dataRequestService.createConsentRequestsForDataRequest).toHaveBeenCalledWith(
+      expect(dataRequestService.openConsentRequestsForUid).toHaveBeenCalledWith(
         mockDataRequests[0].id,
-        { uid: UID, burs: [] },
+        UID,
+        [],
       );
     });
 
@@ -456,7 +475,7 @@ describe('DataRequestAddProducersComponent', () => {
     });
 
     it('should show an error toast, not emit and close the modal on error', async () => {
-      dataRequestService.createConsentRequestsForDataRequest.mockRejectedValue(new Error('boom'));
+      dataRequestService.openConsentRequestsForUid.mockRejectedValue(new Error('boom'));
       await createComponent(withBur);
       componentRef.setInput('open', true);
       fixture.detectChanges();
@@ -480,7 +499,7 @@ describe('DataRequestAddProducersComponent', () => {
 
     it('should be submitting while the request is in flight', async () => {
       let resolve: (value: []) => void = () => {};
-      dataRequestService.createConsentRequestsForDataRequest.mockReturnValue(
+      dataRequestService.openConsentRequestsForUid.mockReturnValue(
         new Promise((r) => (resolve = r)),
       );
       await createComponent(withBur);

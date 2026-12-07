@@ -1,17 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, convertToParamMap, Router, UrlTree } from '@angular/router';
-import { of, throwError } from 'rxjs';
 import type { Mock } from 'vitest';
 
 import {
   CreateConsentRequestGuard,
   InvitationErrorKey,
 } from '@/app/guards/create-consent-request.guard';
-import { ConsentRequestService } from '@/entities/api';
+import { DataRequestService } from '@/entities/api';
 import { AgridataStateService } from '@/entities/api/agridata-state.service';
-import { CreateConsentRequestDto, UidDto } from '@/entities/openapi';
-import { ConsentRequestCreatedDto } from '@/entities/openapi/model/consentRequestCreatedDto';
+import { ConsentRequestChangeEnum, ConsentRequestOpenedDto, UidDto } from '@/entities/openapi';
 import { ROUTE_PATHS } from '@/shared/constants/constants';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { ExternalServiceHttpError } from '@/shared/error/external-service-http-error';
@@ -21,8 +19,8 @@ import {
   MockAuthService,
   createMockAgridataStateService,
   MockAgridataStateService,
-  createMockConsentRequestService,
-  MockConsentRequestService,
+  createMockDataRequestService,
+  MockDataRequestService,
   createMockErrorHandlerService,
   MockErrorHandlerService,
 } from '@/shared/testing/mocks';
@@ -31,7 +29,7 @@ import { ProducerUidGuard } from './producer-uid.guard';
 
 describe('createConsentRequestGuard', () => {
   let createConsentRequestGuard: CreateConsentRequestGuard;
-  let consentRequestService: MockConsentRequestService;
+  let dataRequestService: MockDataRequestService;
   let authService: MockAuthService;
   let errorService: MockErrorHandlerService;
   const testUid = '123';
@@ -63,14 +61,14 @@ describe('createConsentRequestGuard', () => {
     mockProducerUidGuard = {
       canActivate: vi.fn().mockResolvedValue(true),
     };
-    consentRequestService = createMockConsentRequestService();
+    dataRequestService = createMockDataRequestService();
 
     agridataStateService = createMockAgridataStateService();
 
     TestBed.configureTestingModule({
       providers: [
         CreateConsentRequestGuard,
-        { provide: ConsentRequestService, useValue: consentRequestService },
+        { provide: DataRequestService, useValue: dataRequestService },
         { provide: AuthService, useValue: authService },
         { provide: AgridataStateService, useValue: agridataStateService },
         { provide: ErrorHandlerService, useValue: errorService },
@@ -110,24 +108,23 @@ describe('createConsentRequestGuard', () => {
     expect(result).toBe(mockUrlTree);
   });
 
-  it('should redirect to error page when no consent requests are created', async () => {
+  it('should redirect to error page when no consent requests are opened', async () => {
     const route = {
       paramMap: convertToParamMap({ dataRequestId: testDataRequestId }),
       queryParamMap: convertToParamMap({}),
     } as ActivatedRouteSnapshot;
-    consentRequestService.createConsentRequests.mockReturnValue(of([]));
-    const expectedCreateDto: CreateConsentRequestDto[] = [
-      { uid: testUid, dataRequestId: testDataRequestId },
-    ];
+    dataRequestService.openConsentRequestsForUids.mockResolvedValue([]);
 
     const result = await createConsentRequestGuard.canActivate(route);
 
-    expect(consentRequestService.createConsentRequests).toHaveBeenCalledWith(expectedCreateDto);
+    expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
+      testUid,
+    ]);
     expectErrorPage(InvitationErrorKey.TechnicalError);
     expect(result).toBe(mockUrlTree);
   });
 
-  it('should create multiple consent requests and redirect to consent request matching active uid', async () => {
+  it('should open consent requests for all uids and redirect to consent request matching active uid', async () => {
     const route = {
       paramMap: convertToParamMap({ dataRequestId: testDataRequestId }),
       queryParamMap: convertToParamMap({}),
@@ -139,19 +136,20 @@ describe('createConsentRequestGuard', () => {
 
     agridataStateService.__testSignals.activeUid.set(firstUidDto.uid);
 
-    const mockConsentRequest: ConsentRequestCreatedDto = {
+    const mockConsentRequest: ConsentRequestOpenedDto = {
       id: testConsentRequestId,
       dataProducerUid: firstUidDto.uid,
+      change: ConsentRequestChangeEnum.Created,
     };
-    const expectedCreateDto: CreateConsentRequestDto[] = userUids.map((uidDto) => {
-      return { uid: uidDto.uid, dataRequestId: testDataRequestId };
-    });
 
-    consentRequestService.createConsentRequests.mockReturnValue(of([mockConsentRequest]));
+    dataRequestService.openConsentRequestsForUids.mockResolvedValue([mockConsentRequest]);
 
     const result = await createConsentRequestGuard.canActivate(route);
 
-    expect(consentRequestService.createConsentRequests).toHaveBeenCalledWith(expectedCreateDto);
+    expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(
+      testDataRequestId,
+      userUids.map((uidDto) => uidDto.uid),
+    );
     expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
       [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, firstUidDto.uid, testDataRequestId],
       { queryParams: {} },
@@ -159,7 +157,7 @@ describe('createConsentRequestGuard', () => {
     expect(result).toBe(mockUrlTree);
   });
 
-  it('when uid parameter set, should create single consent requests and redirect to it', async () => {
+  it('when uid parameter set, should open consent requests for that uid only and redirect to it', async () => {
     const route = {
       paramMap: convertToParamMap({ dataRequestId: testDataRequestId }),
       queryParamMap: convertToParamMap({ uid: '1' }),
@@ -168,23 +166,22 @@ describe('createConsentRequestGuard', () => {
     const firstUidDto: UidDto = { uid: '1' };
     const userUids: UidDto[] = [firstUidDto, { uid: '2' }];
 
-    const mockConsentRequest: ConsentRequestCreatedDto = {
+    const mockConsentRequest: ConsentRequestOpenedDto = {
       id: testConsentRequestId,
       dataProducerUid: firstUidDto.uid,
+      change: ConsentRequestChangeEnum.Created,
     };
     authService.initializeAuthorizedUids.mockResolvedValue(userUids);
 
     agridataStateService.__testSignals.activeUid.set(firstUidDto.uid);
 
-    const expectedCreateDto: CreateConsentRequestDto[] = [
-      { uid: firstUidDto.uid, dataRequestId: testDataRequestId },
-    ];
-
-    consentRequestService.createConsentRequests.mockReturnValue(of([mockConsentRequest]));
+    dataRequestService.openConsentRequestsForUids.mockResolvedValue([mockConsentRequest]);
 
     const result = await createConsentRequestGuard.canActivate(route);
 
-    expect(consentRequestService.createConsentRequests).toHaveBeenCalledWith(expectedCreateDto);
+    expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
+      firstUidDto.uid,
+    ]);
     expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
       [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, firstUidDto.uid, testDataRequestId],
       { queryParams: {} },
@@ -199,19 +196,19 @@ describe('createConsentRequestGuard', () => {
       queryParamMap: convertToParamMap({ redirect_uri: testRedirectUri }),
     } as ActivatedRouteSnapshot;
 
-    const mockConsentRequest: ConsentRequestCreatedDto = {
+    const mockConsentRequest: ConsentRequestOpenedDto = {
       id: testConsentRequestId,
       dataProducerUid: testUid,
+      change: ConsentRequestChangeEnum.Created,
     };
-    consentRequestService.createConsentRequests.mockReturnValue(of([mockConsentRequest]));
-    const expectedCreateDto: CreateConsentRequestDto[] = [
-      { uid: testUid, dataRequestId: testDataRequestId },
-    ];
+    dataRequestService.openConsentRequestsForUids.mockResolvedValue([mockConsentRequest]);
     agridataStateService.__testSignals.activeUid.set(testUid);
 
     await createConsentRequestGuard.canActivate(route);
 
-    expect(consentRequestService.createConsentRequests).toHaveBeenCalledWith(expectedCreateDto);
+    expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
+      testUid,
+    ]);
     expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
       [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, testUid, testDataRequestId],
       { queryParams: { redirect_uri: testRedirectUri } },
@@ -224,14 +221,12 @@ describe('createConsentRequestGuard', () => {
       paramMap: convertToParamMap({ dataRequestId: testDataRequestId }),
       queryParamMap: convertToParamMap({ uid: validUid }),
     } as ActivatedRouteSnapshot;
-    const mockConsentRequest: ConsentRequestCreatedDto = {
+    const mockConsentRequest: ConsentRequestOpenedDto = {
       id: testConsentRequestId,
       dataProducerUid: validUid,
+      change: ConsentRequestChangeEnum.Created,
     };
-    consentRequestService.createConsentRequests.mockReturnValue(of([mockConsentRequest]));
-    const expectedCreateDto: CreateConsentRequestDto[] = [
-      { uid: testUid, dataRequestId: testDataRequestId },
-    ];
+    dataRequestService.openConsentRequestsForUids.mockResolvedValue([mockConsentRequest]);
     authService.initializeAuthorizedUids.mockResolvedValue([{ uid: validUid } as UidDto]);
 
     agridataStateService.__testSignals.activeUid.set(validUid);
@@ -239,7 +234,9 @@ describe('createConsentRequestGuard', () => {
     const result = await createConsentRequestGuard.canActivate(route);
 
     expect(agridataStateService.setActiveUid).toHaveBeenCalledWith(validUid);
-    expect(consentRequestService.createConsentRequests).toHaveBeenCalledWith(expectedCreateDto);
+    expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
+      testUid,
+    ]);
     expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
       [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, validUid, testDataRequestId],
       { queryParams: {} },
@@ -268,20 +265,19 @@ describe('createConsentRequestGuard', () => {
     expect(agridataStateService.setActiveUid).not.toHaveBeenCalledWith(invalidUid);
   });
 
-  it('should redirect to error page when createConsentRequests throws an error', async () => {
+  it('should redirect to error page when openConsentRequestsForUids throws an error', async () => {
     const route = {
       paramMap: convertToParamMap({ dataRequestId: testDataRequestId }),
       queryParamMap: convertToParamMap({}),
     } as ActivatedRouteSnapshot;
     const testError = new Error('Test error');
-    consentRequestService.createConsentRequests.mockReturnValue(throwError(() => testError));
-    const expectedCreateDto: CreateConsentRequestDto[] = [
-      { uid: testUid, dataRequestId: testDataRequestId },
-    ];
+    dataRequestService.openConsentRequestsForUids.mockRejectedValue(testError);
 
     const result = await createConsentRequestGuard.canActivate(route);
 
-    expect(consentRequestService.createConsentRequests).toHaveBeenCalledWith(expectedCreateDto);
+    expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
+      testUid,
+    ]);
     expectErrorPage(InvitationErrorKey.TechnicalError);
     expect(result).toBe(mockUrlTree);
   });
@@ -292,11 +288,12 @@ describe('createConsentRequestGuard', () => {
       queryParamMap: convertToParamMap({}),
     } as ActivatedRouteSnapshot;
 
-    const mockConsentRequest: ConsentRequestCreatedDto = {
+    const mockConsentRequest: ConsentRequestOpenedDto = {
       id: testConsentRequestId,
       dataProducerUid: testUid,
+      change: ConsentRequestChangeEnum.Created,
     };
-    consentRequestService.createConsentRequests.mockReturnValue(of([mockConsentRequest]));
+    dataRequestService.openConsentRequestsForUids.mockResolvedValue([mockConsentRequest]);
     agridataStateService.__testSignals.activeUid.set(undefined);
 
     const result = await createConsentRequestGuard.canActivate(route);
@@ -354,6 +351,8 @@ describe('createConsentRequestGuard', () => {
   describe('http error handling', () => {
     it.each([
       [404, {}, InvitationErrorKey.NotFound],
+      [400, { uid: testUid }, InvitationErrorKey.UidNotAuthorized],
+      [400, {}, InvitationErrorKey.TechnicalError],
       [403, { uid: testUid }, InvitationErrorKey.UidNotAuthorized],
       [403, {}, InvitationErrorKey.TechnicalError],
       [500, {}, InvitationErrorKey.TechnicalError],
@@ -365,8 +364,8 @@ describe('createConsentRequestGuard', () => {
           paramMap: convertToParamMap({ dataRequestId: testDataRequestId }),
           queryParamMap: convertToParamMap({ ...linkParams, redirect_uri: testRedirectUri }),
         } as ActivatedRouteSnapshot;
-        consentRequestService.createConsentRequests.mockReturnValue(
-          throwError(() => new HttpErrorResponse({ status })),
+        dataRequestService.openConsentRequestsForUids.mockRejectedValue(
+          new HttpErrorResponse({ status }),
         );
 
         const result = await createConsentRequestGuard.canActivate(route);
