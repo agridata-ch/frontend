@@ -6,9 +6,8 @@ import { ActingRole } from '@/shared/constants/constants';
 import { asPageResponse, PageResponseDto } from '@/shared/lib/api.helper';
 
 import {
-  ConsentRequestCreatedDto,
   ConsentRequestFundamentalViewDto,
-  CreateConsentRequestsForUidDto,
+  ConsentRequestOpenedDto,
   DataRequestDto,
   DataRequestStateEnum,
   DataRequestUpdateDto,
@@ -22,7 +21,7 @@ import {
  * and retreat data requests, as well as upload logos. It integrates with the backend service to
  * maintain the lifecycle and details of data requests.
  *
- * CommentLastReviewed: 2025-08-25
+ * CommentLastReviewed: 2026-12-14
  */
 @Service()
 export class DataRequestService {
@@ -91,11 +90,19 @@ export class DataRequestService {
     return firstValueFrom(this.apiService.getConsentRequestsOfDataRequestAndUid(id, uid));
   }
 
-  createConsentRequestsForDataRequest(
-    id: string,
-    dto: CreateConsentRequestsForUidDto,
-  ): Promise<ConsentRequestCreatedDto[]> {
-    return firstValueFrom(this.apiService.createConsentRequestsForDataRequest(id, dto));
+  openConsentRequestsForUid(
+    dataRequestId: string,
+    uid: string,
+    burs: string[],
+  ): Promise<ConsentRequestOpenedDto[]> {
+    return firstValueFrom(this.apiService.openConsentRequestsForUid(dataRequestId, uid, { burs }));
+  }
+
+  openConsentRequestsForUids(
+    dataRequestId: string,
+    uids: string[],
+  ): Promise<ConsentRequestOpenedDto[]> {
+    return firstValueFrom(this.apiService.openConsentRequestsForUids(dataRequestId, { uids }));
   }
 
   async createDataRequest(dataRequest: DataRequestUpdateDto): Promise<DataRequestDto> {

@@ -1,11 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
-import { lastValueFrom } from 'rxjs';
 
-import { ConsentRequestService } from '@/entities/api';
+import { DataRequestService } from '@/entities/api';
 import { AgridataStateService } from '@/entities/api/agridata-state.service';
-import { ConsentRequestCreatedDto, CreateConsentRequestDto, UidDto } from '@/entities/openapi';
+import { ConsentRequestOpenedDto, UidDto } from '@/entities/openapi';
 import { ROUTE_PATHS } from '@/shared/constants/constants';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { ExternalServiceHttpError } from '@/shared/error/external-service-http-error';
@@ -21,23 +20,23 @@ export enum InvitationErrorKey {
 }
 
 /**
- * Guard to create consent requests for a given data request and handle navigation based on the
- * created consent requests and the active user UID.
+ * Guard to open consent requests for a given data request and handle navigation based on the
+ * opened consent requests and the active user UID.
  * It checks for the presence of a dataRequestId in the route parameters and optionally a uid
  * in the query parameters. If a uid is provided, it verifies that the uid is in the list of
- * authorized uids for the current user. It then creates consent requests for the specified
- * data request and navigates to the consent request detail page for the active uid.
+ * authorized uids for the current user. It then opens (creates or reopens) the consent requests
+ * of the given uid, or of all user uids, for the specified data request and navigates to the consent request detail page for the active uid.
  * Every failure leads to the error page with a specific message; a given redirect_uri is passed
  * along so the producer can return to the consumer's application from there.
  *
- * CommentLastReviewed: 2026-11-25
+ * CommentLastReviewed: 2026-12-14
  */
 @Service()
 export class CreateConsentRequestGuard implements CanActivate {
   // Injects
   private readonly agridataStateService = inject(AgridataStateService);
   private readonly authService = inject(AuthService);
-  private readonly consentRequestService = inject(ConsentRequestService);
+  private readonly dataRequestService = inject(DataRequestService);
   private readonly errorService = inject(ErrorHandlerService);
   private readonly router = inject(Router);
 
@@ -77,14 +76,14 @@ export class CreateConsentRequestGuard implements CanActivate {
         this.agridataStateService.setActiveUid(uid);
       }
 
-      const createConsentRequestDtos = this.buildConsentRequestDtos(dataRequestId, uidDtos, uid);
-      const consentRequests = await lastValueFrom(
-        this.consentRequestService.createConsentRequests(createConsentRequestDtos),
+      const consentRequests = await this.dataRequestService.openConsentRequestsForUids(
+        dataRequestId,
+        uid ? [uid] : uidDtos.map((userUid) => userUid.uid),
       );
 
-      return !consentRequests || consentRequests.length === 0
+      return consentRequests.length === 0
         ? this.fail(
-            new Error(`No consent requests created for dataRequestId: ${dataRequestId}`),
+            new Error(`No consent requests opened for dataRequestId: ${dataRequestId}`),
             InvitationErrorKey.TechnicalError,
             queryParams,
           )
@@ -96,23 +95,13 @@ export class CreateConsentRequestGuard implements CanActivate {
     }
   }
 
-  private buildConsentRequestDtos(
-    dataRequestId: string,
-    uidDtos: UidDto[],
-    uid?: string,
-  ): CreateConsentRequestDto[] {
-    return uid
-      ? [{ dataRequestId, uid }]
-      : [...uidDtos].map((userUid) => ({ dataRequestId, uid: userUid.uid }));
-  }
-
-  // A 403 only blames the UID when the link actually named one.
+  // An unauthorized UID (400/403) is only blamed when the link actually named one.
   private errorKey(error: unknown, uid?: string): InvitationErrorKey {
     const status = error instanceof HttpErrorResponse ? error.status : undefined;
     if (status === 404) {
       return InvitationErrorKey.NotFound;
     }
-    return status === 403 && uid
+    return (status === 400 || status === 403) && uid
       ? InvitationErrorKey.UidNotAuthorized
       : InvitationErrorKey.TechnicalError;
   }
@@ -150,7 +139,7 @@ export class CreateConsentRequestGuard implements CanActivate {
   }
 
   private navigateToConsentRequest(
-    consentRequests: ConsentRequestCreatedDto[],
+    consentRequests: ConsentRequestOpenedDto[],
     dataRequestId: string,
     queryParams: Record<string, string>,
   ): UrlTree {
@@ -170,6 +159,6 @@ export class CreateConsentRequestGuard implements CanActivate {
   private toError(error: unknown): Error | HttpErrorResponse {
     return error instanceof Error || error instanceof HttpErrorResponse
       ? error
-      : new Error('Unknown error occurred during consent request creation', { cause: error });
+      : new Error('Unknown error occurred while opening consent requests', { cause: error });
   }
 }
