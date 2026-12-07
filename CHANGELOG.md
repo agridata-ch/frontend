@@ -1,3 +1,9 @@
+## [1.27.0-rc.1](https://github.com/agridata-ch/frontend/compare/v1.26.0...v1.27.0-rc.1) (2026-12-07)
+
+### Features
+
+- **modal:** change modal sizes and layout ([627e9bb](https://github.com/agridata-ch/frontend/commit/627e9bbceae9d250c29df53b4f02126a2c27ab94)), references [DIGIB2-1832](https://github.com/agridata-ch/frontend/issues/-1832)
+
 ## [1.26.0](https://github.com/agridata-ch/frontend/compare/v1.25.1...v1.26.0) (2026-12-03)
 
 ### Features
