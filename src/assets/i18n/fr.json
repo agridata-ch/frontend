@@ -812,7 +812,8 @@
       "phone": "Téléphone",
       "lastLogin": "Dernière connexion",
       "actions": "Actions",
-      "startImpersonationButton": "Lancer la vue utilisateur"
+      "startImpersonationButton": "Lancer la vue utilisateur",
+      "mobile": "Numéro de mobile"
     },
     "overlay": {
       "exit": "Fermer la vue",
