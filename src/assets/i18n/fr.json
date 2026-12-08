@@ -812,7 +812,8 @@
       "phone": "Téléphone",
       "lastLogin": "Dernière connexion",
       "actions": "Actions",
-      "startImpersonationButton": "Lancer la vue utilisateur"
+      "startImpersonationButton": "Lancer la vue utilisateur",
+      "mobile": "Numéro de mobile"
     },
     "overlay": {
       "exit": "Fermer la vue",
@@ -1655,6 +1656,16 @@
     },
     "copy": "Copier",
     "copied": "Copié avec succès dans le presse-papiers",
-    "copyFailed": "Échec de la copie"
+    "copyFailed": "Échec de la copie",
+    "copyText": {
+      "farmData": "Données d'exploitation",
+      "companyData": "Données de l'entreprise",
+      "sites": "Établissements et sites",
+      "label": {
+        "uid": "IDE",
+        "bur": "BUR",
+        "ktIdB": "KT_ID_B"
+      }
+    }
   }
 }
