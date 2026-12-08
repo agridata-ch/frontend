@@ -17,10 +17,15 @@ import { TooltipBubbleService } from '@/shared/tooltip';
 import { ButtonComponent, ButtonSize, ButtonVariants } from '@/shared/ui/button';
 import { UidMissingAlertComponent } from '@/widgets/uid-missing-alert';
 
-const COPY_LABELS = { uid: 'UID', bur: 'BUR', ktIdB: 'KT_ID_B' } as const;
+/** Field keys, used as `my-farm.<key>` (card label) and `my-farm.copyText.label.<key>` (copy text). */
+enum FarmFieldKey {
+  Uid = 'uid',
+  Bur = 'bur',
+  KtIdB = 'ktIdB',
+}
 
 interface FarmField {
-  key: keyof typeof COPY_LABELS;
+  key: FarmFieldKey;
   value: string;
 }
 
@@ -43,8 +48,8 @@ function formatAddress(address?: AddressDto): string {
 }
 
 function farmFields(farm: FarmDto): FarmField[] {
-  const fields: FarmField[] = [{ key: 'bur', value: farm.bur }];
-  if (farm.ktIdB) fields.push({ key: 'ktIdB', value: farm.ktIdB });
+  const fields: FarmField[] = [{ key: FarmFieldKey.Bur, value: farm.bur }];
+  if (farm.ktIdB) fields.push({ key: FarmFieldKey.KtIdB, value: farm.ktIdB });
   return fields;
 }
 
@@ -53,7 +58,7 @@ function farmFields(farm: FarmDto): FarmField[] {
  * none everything is shown in a single card; with several farms each farm gets its own card.
  * Every value and the whole overview can be copied to the clipboard.
  *
- * CommentLastReviewed: 2026-11-27
+ * CommentLastReviewed: 2026-12-08
  */
 @Component({
   selector: 'app-my-farm-page',
@@ -109,7 +114,7 @@ export class MyFarmPage {
     const companySection: FarmSection = {
       title: company.name ?? '',
       address: formatAddress(company.address),
-      fields: [{ key: 'uid', value: company.uid }],
+      fields: [{ key: FarmFieldKey.Uid, value: company.uid }],
     };
 
     if (farms.length <= 1) {
@@ -135,17 +140,45 @@ export class MyFarmPage {
   );
 
   protected copyAll(event: Event): void {
-    const text = this.sections()
-      .flatMap((section) => this.sectionLines(section))
-      .join('\n');
+    const overview = this.farmOverview();
+    if (!overview) return;
+
+    const { company, farms } = overview;
+    const singleFarm = farms.length <= 1;
+    const heading = singleFarm ? 'my-farm.copyText.farmData' : 'my-farm.copyText.companyData';
+    const companyLines = [
+      `${this.i18nService.translate(heading)}:`,
+      company.name,
+      formatAddress(company.address),
+    ].filter(Boolean);
+    const uidLine = this.fieldText({ key: FarmFieldKey.Uid, value: company.uid });
+    // Blocks are separated by an empty line.
+    const blocks = singleFarm
+      ? [
+          companyLines,
+          [uidLine, ...farms.flatMap(farmFields).map((field) => this.fieldText(field))],
+        ]
+      : [
+          [...companyLines, uidLine],
+          [
+            `${this.i18nService.translate('my-farm.copyText.sites')}:`,
+            ...farms.map((farm) => this.farmLine(farm)),
+          ],
+        ];
+    const text = blocks.map((lines) => lines.join('\n')).join('\n\n');
     void this.copyFeedback.copy(text, event);
   }
 
-  private sectionLines(section: FarmSection): string[] {
-    const lines = section.fields.map((field) => `${COPY_LABELS[field.key]}: ${field.value}`);
-    if (!section.farmType) return lines;
+  private farmLine(farm: FarmDto): string {
+    const farmType = this.i18nService.translate(
+      `my-farm.farmType.${farm.farmTypeCode ?? FarmTypeEnum.Unknown}`,
+    );
+    const address = formatAddress(farm.address);
+    const name = address ? `${farmType}: ${address}` : farmType;
+    return [`- ${name}`, ...farmFields(farm).map((field) => this.fieldText(field))].join(' | ');
+  }
 
-    const header = this.i18nService.translate(`my-farm.farmType.${section.farmType}`);
-    return [`${header}:`, ...lines.map((line) => `  ${line}`)];
+  private fieldText(field: FarmField): string {
+    return `${this.i18nService.translate(`my-farm.copyText.label.${field.key}`)}: ${field.value}`;
   }
 }

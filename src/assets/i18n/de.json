@@ -812,7 +812,8 @@
       "phone": "Telefon",
       "lastLogin": "Letzter Login",
       "actions": "Aktionen",
-      "startImpersonationButton": "Nutzeransicht starten"
+      "startImpersonationButton": "Nutzeransicht starten",
+      "mobile": "Mobilnummer"
     },
     "overlay": {
       "exit": "Ansicht schliessen",
@@ -1655,6 +1656,16 @@
     },
     "copy": "Kopieren",
     "copied": "Erfolgreich in Zwischenablage kopiert",
-    "copyFailed": "Kopieren fehlgeschlagen"
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "copyText": {
+      "farmData": "Betriebsdaten",
+      "companyData": "Unternehmensdaten",
+      "sites": "Betriebsstätten & Standorte",
+      "label": {
+        "uid": "UID",
+        "bur": "BUR",
+        "ktIdB": "KT_ID_B"
+      }
+    }
   }
 }

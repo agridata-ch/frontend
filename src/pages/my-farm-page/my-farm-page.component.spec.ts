@@ -101,12 +101,32 @@ describe('MyFarmPage', () => {
       ]);
     });
 
-    it('copies all values as flat lines', async () => {
+    it('copies company data with farm values as flat lines', async () => {
       await render({ company, farms: [{ bur: '99V631', ktIdB: 'BE-85697' }] });
 
       component['copyAll'](new MouseEvent('click'));
 
-      expect(writeText).toHaveBeenCalledWith('UID: CHE123456789\nBUR: 99V631\nKT_ID_B: BE-85697');
+      expect(writeText).toHaveBeenCalledWith(
+        [
+          'my-farm.copyText.farmData:',
+          'Lukas Landwirt',
+          'Betelriedgasse 2, 3771 Blankenburg',
+          '',
+          'my-farm.copyText.label.uid: CHE123456789',
+          'my-farm.copyText.label.bur: 99V631',
+          'my-farm.copyText.label.ktIdB: BE-85697',
+        ].join('\n'),
+      );
+    });
+
+    it('skips missing name, address and KT_ID_B when copying', async () => {
+      await render({ company: { uid: company.uid }, farms: [{ bur: '99V631' }] });
+
+      component['copyAll'](new MouseEvent('click'));
+
+      expect(writeText).toHaveBeenCalledWith(
+        'my-farm.copyText.farmData:\n\nmy-farm.copyText.label.uid: CHE123456789\nmy-farm.copyText.label.bur: 99V631',
+      );
     });
   });
 
@@ -141,21 +161,22 @@ describe('MyFarmPage', () => {
       expect(sections[3].farmType).toBe(FarmTypeEnum.Unknown);
     });
 
-    it('copies all values grouped by farm type', async () => {
+    it('copies company data with one line per farm', async () => {
       await render({ company, farms });
 
       component['copyAll'](new MouseEvent('click'));
 
       expect(writeText).toHaveBeenCalledWith(
         [
-          'UID: CHE123456789',
-          `my-farm.farmType.${FarmTypeEnum.Soemmerungsbetrieb}:`,
-          '  BUR: 99V631',
-          '  KT_ID_B: BE-85697',
-          `my-farm.farmType.${FarmTypeEnum.Produktionsstaette}:`,
-          '  BUR: B887463',
-          `my-farm.farmType.${FarmTypeEnum.Unknown}:`,
-          '  BUR: C1',
+          'my-farm.copyText.companyData:',
+          'Lukas Landwirt',
+          'Betelriedgasse 2, 3771 Blankenburg',
+          'my-farm.copyText.label.uid: CHE123456789',
+          '',
+          'my-farm.copyText.sites:',
+          `- my-farm.farmType.${FarmTypeEnum.Soemmerungsbetrieb}: Beim Bahnhöfli, 3771 Blankenburg | my-farm.copyText.label.bur: 99V631 | my-farm.copyText.label.ktIdB: BE-85697`,
+          `- my-farm.farmType.${FarmTypeEnum.Produktionsstaette} | my-farm.copyText.label.bur: B887463`,
+          `- my-farm.farmType.${FarmTypeEnum.Unknown} | my-farm.copyText.label.bur: C1`,
         ].join('\n'),
       );
     });
