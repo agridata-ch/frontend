@@ -140,45 +140,33 @@ export class MyFarmPage {
   );
 
   protected copyAll(event: Event): void {
-    const overview = this.farmOverview();
-    if (!overview) return;
+    const [company, ...farms] = this.sections();
+    if (!company) return;
 
-    const { company, farms } = overview;
-    const singleFarm = farms.length <= 1;
-    const heading = singleFarm ? 'my-farm.copyText.farmData' : 'my-farm.copyText.companyData';
-    const companyLines = [
-      `${this.i18nService.translate(heading)}:`,
-      company.name,
-      formatAddress(company.address),
-    ].filter(Boolean);
-    const uidLine = this.fieldText({ key: FarmFieldKey.Uid, value: company.uid });
-    // Blocks are separated by an empty line.
-    const blocks = singleFarm
+    const heading = farms.length ? 'my-farm.copyText.companyData' : 'my-farm.copyText.farmData';
+    const head = [`${this.i18nService.translate(heading)}:`, company.title, company.address];
+    const fields = company.fields.map((field) => this.fieldText(field));
+    const blocks = farms.length
       ? [
-          companyLines,
-          [uidLine, ...farms.flatMap(farmFields).map((field) => this.fieldText(field))],
-        ]
-      : [
-          [...companyLines, uidLine],
+          [...head, ...fields],
           [
             `${this.i18nService.translate('my-farm.copyText.sites')}:`,
             ...farms.map((farm) => this.farmLine(farm)),
           ],
-        ];
-    const text = blocks.map((lines) => lines.join('\n')).join('\n\n');
+        ]
+      : [head, fields];
+    const text = blocks.map((lines) => lines.filter(Boolean).join('\n')).join('\n\n');
     void this.copyFeedback.copy(text, event);
   }
 
-  private farmLine(farm: FarmDto): string {
-    const farmType = this.i18nService.translate(
-      `my-farm.farmType.${farm.farmTypeCode ?? FarmTypeEnum.Unknown}`,
-    );
-    const address = formatAddress(farm.address);
-    const name = address ? `${farmType}: ${address}` : farmType;
-    return [`- ${name}`, ...farmFields(farm).map((field) => this.fieldText(field))].join(' | ');
+  private farmLine(section: FarmSection): string {
+    const farmType = this.i18nService.translate(`my-farm.farmType.${section.farmType}`);
+    const name = section.address ? `${farmType}: ${section.address}` : farmType;
+    return [`- ${name}`, ...section.fields.map((field) => this.fieldText(field))].join(' | ');
   }
 
   private fieldText(field: FarmField): string {
-    return `${this.i18nService.translate(`my-farm.copyText.label.${field.key}`)}: ${field.value}`;
+    const label = this.i18nService.translate(`my-farm.copyText.label.${field.key}`);
+    return `${label}: ${field.value}`;
   }
 }
