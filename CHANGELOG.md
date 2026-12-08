@@ -1,3 +1,9 @@
+## [1.27.0-rc.4](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.3...v1.27.0-rc.4) (2026-12-08)
+
+### Features
+
+- **support-page:** add mobile number column ([af791f9](https://github.com/agridata-ch/frontend/commit/af791f982adac0a72afbcbfca64c2c61eae543d4)), references [DIGIB2-1470](https://github.com/agridata-ch/frontend/issues/-1470)
+
 ## [1.27.0-rc.3](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.2...v1.27.0-rc.3) (2026-12-08)
 
 ### Features
