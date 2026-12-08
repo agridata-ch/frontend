@@ -1,3 +1,9 @@
+## [1.27.0-rc.2](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.1...v1.27.0-rc.2) (2026-12-08)
+
+### Features
+
+- **my-farm:** update format of copy all ([66888c3](https://github.com/agridata-ch/frontend/commit/66888c3c016e9120edfd8792b50aad73de3656a3)), references [DIGIB2-1826](https://github.com/agridata-ch/frontend/issues/-1826)
+
 ## [1.27.0-rc.1](https://github.com/agridata-ch/frontend/compare/v1.26.0...v1.27.0-rc.1) (2026-12-07)
 
 ### Features
