@@ -13,6 +13,7 @@
     cursor: pointer;
     outline-width: 4px;
     font-weight: 600;
+    gap: 8px;
   }
 
   /* Kept right after the base rule: variants that set their own padding (links, icons) win by source order. */

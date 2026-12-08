@@ -117,8 +117,45 @@ describe('AdminAgbFormComponent', () => {
       expect(text).toContain(mockAgbRevision.agbText?.it);
     });
 
-    it('should not fetch in create mode', () => {
+    it('should not fetch a revision by id in create mode', () => {
       expect(agbService.fetchAgbRevision).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('create mode prefill', () => {
+    it('should prefill only the AGB text from the current revision', () => {
+      expect(agbService.fetchAgbs).toHaveBeenCalled();
+      expect(component['getControl']('agbText.de').value).toBe(mockAgbRevision.agbText?.de);
+      expect(component['getControl']('agbText.fr').value).toBe(mockAgbRevision.agbText?.fr);
+      expect(component['getControl']('agbText.it').value).toBe(mockAgbRevision.agbText?.it);
+      expect(component['getControl']('version').value).toBe('');
+      expect(component['getControl']('enforceConsentFrom').value).toBe('');
+      expect(component['hasEnforceConsentDate']()).toBe(false);
+    });
+
+    it('should replace a viewed revision with the current text when switching to new', async () => {
+      const current = { ...mockAgbRevision, agbText: { de: 'cur-de', fr: 'cur-fr', it: 'cur-it' } };
+      agbService.fetchAgbs.mockResolvedValue(current);
+      componentRef.setInput('agbId', 'agb-1');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      componentRef.setInput('agbId', AGB_NEW_ID);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component['getControl']('version').value).toBe('');
+      expect(component['getControl']('agbText.de').value).toBe('cur-de');
+    });
+
+    it('should leave the text empty when there is no current revision', async () => {
+      agbService.fetchAgbs.mockRejectedValueOnce(new Error('not found'));
+      const newFixture = TestBed.createComponent(AdminAgbFormComponent);
+      newFixture.componentRef.setInput('agbId', AGB_NEW_ID);
+      newFixture.detectChanges();
+      await newFixture.whenStable();
+
+      expect(newFixture.componentInstance['getControl']('agbText.de').value).toBe('');
     });
   });
 
@@ -168,7 +205,8 @@ describe('AdminAgbFormComponent', () => {
       const scrollSpy = vi.mocked(HTMLElement.prototype.scrollIntoView);
       scrollSpy.mockClear();
       component['getControl']('version').setValue('2.0.0');
-      component['getControl'](`agbText.${availableLangs[0]}`).setValue('<p>text</p>');
+      component['getControl'](`agbText.${availableLangs[1]}`).setValue('');
+      component['getControl'](`agbText.${availableLangs[2]}`).setValue('');
 
       component['openPublishConfirm']();
       fixture.detectChanges();
