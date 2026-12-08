@@ -1,3 +1,9 @@
+## [1.27.0-rc.5](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.4...v1.27.0-rc.5) (2026-12-08)
+
+### Features
+
+- **agb-form:** add language tabs for agb-text ([67a5498](https://github.com/agridata-ch/frontend/commit/67a5498e1ea4273aad568d8b0d1343ade62cb64f)), references [DIGIB2-1892](https://github.com/agridata-ch/frontend/issues/-1892)
+
 ## [1.27.0-rc.4](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.3...v1.27.0-rc.4) (2026-12-08)
 
 ### Features
