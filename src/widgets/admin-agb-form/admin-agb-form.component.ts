@@ -57,7 +57,8 @@ import {
 
 /**
  * Sidepanel for creating a new AGB revision (route id `new`) or viewing an existing one.
- * In view mode the revision is loaded by id and shown read-only.
+ * In view mode the revision is loaded by id and shown read-only. In create mode the text is
+ * prefilled from the current revision.
  *
  * CommentLastReviewed: 2026-12-08
  */
@@ -109,9 +110,13 @@ export class AdminAgbFormComponent {
   protected readonly agbTextGroup = getFormGroup(this.form, 'agbText');
   private readonly languageTabs = viewChild(LanguageTabsComponent);
 
+  // In create mode this loads the current revision, whose text the new one starts from.
   protected readonly fetchAgbRevisionResource = resource({
-    params: () => (this.isViewMode() ? this.agbId() : undefined),
-    loader: ({ params }) => this.agbService.fetchAgbRevision(params),
+    params: () => this.agbId(),
+    loader: ({ params }) =>
+      params === AGB_NEW_ID
+        ? this.agbService.fetchAgbs()
+        : this.agbService.fetchAgbRevision(params),
   });
 
   // Computed Signals
@@ -146,18 +151,23 @@ export class AdminAgbFormComponent {
   });
 
   private readonly fillFormEffect = effect(() => {
-    const revision = this.fetchAgbRevisionResource.value();
-    if (!revision) {
-      // The component instance is reused when navigating from a viewed revision to `new`.
-      untracked(() => {
-        this.hasEnforceConsentDate.set(false);
-        this.form.reset(EMPTY_AGB_FORM_VALUE);
-      });
-      return;
-    }
+    // value() throws in error state, e.g. when no current revision exists yet.
+    const revision = this.fetchAgbRevisionResource.hasValue()
+      ? this.fetchAgbRevisionResource.value()
+      : undefined;
     untracked(() => {
-      this.hasEnforceConsentDate.set(!!revision.enforceConsentFrom);
-      populateFormFromDto(this.form, toAgbFormValue(revision), agbFormsModel);
+      if (revision && this.isViewMode()) {
+        this.hasEnforceConsentDate.set(!!revision.enforceConsentFrom);
+        populateFormFromDto(this.form, toAgbFormValue(revision), agbFormsModel);
+        return;
+      }
+      // Create mode (the instance is reused when navigating from a viewed revision to `new`):
+      // start from the current revision's text only.
+      this.hasEnforceConsentDate.set(false);
+      this.form.reset({
+        ...EMPTY_AGB_FORM_VALUE,
+        agbText: revision?.agbText ?? EMPTY_AGB_FORM_VALUE.agbText,
+      });
     });
   });
 

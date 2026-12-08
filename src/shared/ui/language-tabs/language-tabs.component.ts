@@ -40,7 +40,7 @@ export class LanguageTabsComponent {
   readonly group = input.required<FormGroup>();
 
   // Signals
-  protected readonly activeLang = signal(availableLangs[0]);
+  protected readonly activeLang = signal(this.i18nService.lang());
   protected readonly tabTemplate = contentChild.required(LanguageTabDirective, {
     read: TemplateRef,
   });
