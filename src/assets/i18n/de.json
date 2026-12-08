@@ -906,6 +906,11 @@
     "alert": {
       "showLess": "Weniger anzeigen",
       "showMore": "Mehr anzeigen"
+    },
+    "languages": {
+      "de": "Deutsch",
+      "fr": "Französisch",
+      "it": "Italienisch"
     }
   },
   "footer": {

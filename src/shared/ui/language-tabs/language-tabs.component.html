@@ -1,0 +1,12 @@
+<div class="flex flex-col gap-4">
+  <app-agridata-tabs [tabs]="tabs()" [(activeTabId)]="activeLang" />
+  @for (lang of availableLangs; track lang) {
+    <div
+      role="tabpanel"
+      [class.hidden]="activeLang() !== lang"
+      [attr.data-testid]="'language-tab-' + lang"
+    >
+      <ng-container *ngTemplateOutlet="tabTemplate(); context: { $implicit: lang }" />
+    </div>
+  }
+</div>

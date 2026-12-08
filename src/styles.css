@@ -145,10 +145,6 @@ input[type='checkbox'] {
     color: var(--color-agridata-primary-600);
   }
 
-  p:not(:last-child) {
-    margin-bottom: 0.5rem;
-  }
-
   p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
     color: var(--color-gray-400);

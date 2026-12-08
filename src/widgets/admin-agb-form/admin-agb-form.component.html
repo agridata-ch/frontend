@@ -84,22 +84,26 @@
         <div class="flex flex-col gap-4">
           <h4>{{ t('agbText.heading') }}</h4>
 
-          @for (lang of availableLangs; track lang) {
-            <div appViewSection [isViewMode]="isViewMode()">
-              <app-form-control
-                [control]="getControl('agbText.' + lang)"
-                [controlType]="ControlTypes.TEXT_AREA"
-                [id]="'agb-text-' + lang"
-                [label]="t(`agbText.${lang}.label`)"
-                [placeholder]="t(`agbText.${lang}.placeholder`)"
-                [isViewMode]="isViewMode()"
-                [class.py-3]="isViewMode()"
-                [class.px-4]="isViewMode()"
-                allowHeadings
-                isWysiwyg
-              />
-            </div>
-          }
+          <app-language-tabs [group]="agbTextGroup">
+            <ng-template appLanguageTab let-lang>
+              <div appViewSection [isViewMode]="isViewMode()">
+                <app-form-control
+                  [control]="getControl('agbText.' + lang)"
+                  [controlType]="ControlTypes.TEXT_AREA"
+                  [id]="'agb-text-' + lang"
+                  [label]="t(`agbText.${lang}.label`)"
+                  [placeholder]="t(`agbText.${lang}.placeholder`)"
+                  [isViewMode]="isViewMode()"
+                  [wysiwygSize]="WysiwygSize.Large"
+                  [class.py-3]="isViewMode()"
+                  [class.px-4]="isViewMode()"
+                  allowHeadings
+                  hideLabel
+                  isWysiwyg
+                />
+              </div>
+            </ng-template>
+          </app-language-tabs>
         </div>
       </div>
 

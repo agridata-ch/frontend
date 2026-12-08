@@ -28,7 +28,7 @@ import {
 } from '@/shared/ui/agridata-radio-group';
 import { AgridataSelectComponent } from '@/shared/ui/agridata-select';
 import { AgridataTextareaComponent } from '@/shared/ui/agridata-textarea';
-import { AgridataWysiwygComponent } from '@/shared/ui/agridata-wysiwyg';
+import { AgridataWysiwygComponent, WysiwygSize } from '@/shared/ui/agridata-wysiwyg';
 import { ButtonComponent, ButtonSize, ButtonVariants } from '@/shared/ui/button';
 
 import { ControlTypes } from './form-control.model';
@@ -39,7 +39,7 @@ import { ControlTypes } from './form-control.model';
  * displays helper text. It integrates with Angular reactive forms and provides hooks for blur
  * events and accessibility attributes.
  *
- * CommentLastReviewed: 2025-08-25
+ * CommentLastReviewed: 2026-12-08
  */
 @Component({
   selector: 'app-form-control',
@@ -80,8 +80,10 @@ export class FormControlComponent {
   readonly min = input<string | null>(null);
   readonly singleCategorySelection = input<boolean>(false);
   readonly type = input<'text' | 'number'>('text');
+  readonly wysiwygSize = input<WysiwygSize>(WysiwygSize.Medium);
   readonly isViewMode = input(false, { transform: booleanAttribute });
   readonly allowHeadings = input(false, { transform: booleanAttribute });
+  readonly hideLabel = input(false, { transform: booleanAttribute });
   readonly isWysiwyg = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   readonly showEditButton = input(false, { transform: booleanAttribute });
@@ -95,6 +97,7 @@ export class FormControlComponent {
   protected readonly ButtonSize = ButtonSize;
   protected readonly ButtonVariants = ButtonVariants;
   protected readonly editIcon = faEdit;
+  protected readonly WysiwygSize = WysiwygSize;
 
   // Signals
   protected readonly hasError = signal(false);
@@ -106,6 +109,9 @@ export class FormControlComponent {
   // control.disable() then greys and blocks every field type (incl. the custom select, which has no
   // ControlValueAccessor). The [disabled] input still works for pure UI gates that don't disable the control.
   protected readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
+
+  // Lets the WYSIWYG or other special input reference the label through aria-labelledby: <label for> can't name its div host.
+  protected readonly labelId = computed(() => (this.id() ? `${this.id()}-label` : undefined));
 
   // Lets a field reference the error/helper text through aria-describedby.
   protected readonly messageId = computed(() => (this.id() ? `${this.id()}-message` : undefined));
