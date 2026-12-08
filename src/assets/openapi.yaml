@@ -5629,9 +5629,9 @@ paths:
         - agridata.ch.Agridata_Admin
       x-api-subset: agridata.ch Web App
     get:
-      description: Retrieves a single data product. Accessible to users with the provider
-        and admin role. Producers and support users can only retrieve active data
-        products.
+      description: "Retrieves a single data product. Accessible to users with the\
+        \ provider and admin role. Producers, consumers and support users can only\
+        \ retrieve active data products."
       operationId: getDataProduct
       tags:
       - Data Products
@@ -5653,6 +5653,7 @@ paths:
         schema:
           type: string
           enum:
+          - CONSUMER
           - PROVIDER
           - PRODUCER
           - ADMIN
@@ -5686,6 +5687,7 @@ paths:
         - agridata.ch.Agridata_Admin
         - agridata.ch.Agridata_Datenanbieter
         - agridata.ch.Agridata_Einwilliger
+        - agridata.ch.Agridata_Datenbezueger
         - agridata.ch.Agridata_Support
       x-api-subset: agridata.ch Web App
     delete:
@@ -5744,9 +5746,9 @@ paths:
       x-api-subset: agridata.ch Web App
   /api/products/v2/{id}/documents:
     get:
-      description: Retrieves metadata for all documents of a data product. Accessible
-        to the owning provider and admins. Producers and support users only see available
-        documents of active data products.
+      description: "Retrieves metadata for all documents of a data product. Accessible\
+        \ to the owning provider and admins. Producers, consumers and support users\
+        \ only see available documents of active data products."
       operationId: getDataProductDocumentsMetadata
       tags:
       - Data Products
@@ -5768,6 +5770,7 @@ paths:
         schema:
           type: string
           enum:
+          - CONSUMER
           - PROVIDER
           - PRODUCER
           - ADMIN
@@ -5803,6 +5806,7 @@ paths:
         - agridata.ch.Agridata_Datenanbieter
         - agridata.ch.Agridata_Admin
         - agridata.ch.Agridata_Einwilliger
+        - agridata.ch.Agridata_Datenbezueger
         - agridata.ch.Agridata_Support
       x-api-subset: agridata.ch Web App
     post:
@@ -5997,9 +6001,9 @@ paths:
       x-api-subset: agridata.ch Web App
   /api/products/v2/{id}/documents/{documentId}/download:
     get:
-      description: Downloads the content of a data product document. Accessible to
-        the owning provider and admins. Producers and support users can only download
-        available documents of active data products.
+      description: "Downloads the content of a data product document. Accessible to\
+        \ the owning provider and admins. Producers, consumers and support users can\
+        \ only download available documents of active data products."
       operationId: getDataProductDocument
       tags:
       - Data Products
@@ -6026,6 +6030,7 @@ paths:
         schema:
           type: string
           enum:
+          - CONSUMER
           - PROVIDER
           - PRODUCER
           - ADMIN
@@ -6060,6 +6065,7 @@ paths:
         - agridata.ch.Agridata_Datenanbieter
         - agridata.ch.Agridata_Admin
         - agridata.ch.Agridata_Einwilliger
+        - agridata.ch.Agridata_Datenbezueger
         - agridata.ch.Agridata_Support
       x-api-subset: agridata.ch Web App
   /api/products/v2/{id}/status:
@@ -7180,7 +7186,7 @@ paths:
       - Info Resource
 info:
   title: agridata.ch API
-  version: 1.24.0-rc.5
+  version: 1.25.0-rc.2
   description: |-
     This API provides access to the agridata.ch data exchange platform, enabling Users to discover, request, approve, and manage data sharing agreements.
 

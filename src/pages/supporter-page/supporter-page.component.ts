@@ -61,6 +61,7 @@ export class SupporterPageComponent {
   protected readonly NAME_HEADER = 'supporter.table.name';
   protected readonly EMAIL_HEADER = 'supporter.table.email';
   protected readonly PHONE_HEADER = 'supporter.table.phone';
+  protected readonly MOBILE_HEADER = 'supporter.table.mobile';
   protected readonly LAST_LOGIN_HEADER = 'supporter.table.lastLogin';
   protected readonly ACTION_HEADER = 'supporter.table.actions';
 
@@ -102,7 +103,16 @@ export class SupporterPageComponent {
           sortField: 'phoneNumber',
           renderer: {
             type: CellRendererTypes.FUNCTION,
-            cellRenderFn: (row) => row.phoneNumber ?? '',
+            cellRenderFn: (row) => row.phoneNumber ?? '-',
+          },
+        },
+        {
+          name: this.MOBILE_HEADER,
+          sortable: true,
+          sortField: 'mobileNumber',
+          renderer: {
+            type: CellRendererTypes.FUNCTION,
+            cellRenderFn: (row) => row.mobileNumber ?? '-',
           },
         },
         {
