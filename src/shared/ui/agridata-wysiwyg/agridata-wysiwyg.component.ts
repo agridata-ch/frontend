@@ -35,6 +35,8 @@ import { I18nDirective } from '@/shared/i18n';
 import { FormControlWithMessages } from '@/shared/lib/form.helper';
 import { TooltipDirective } from '@/shared/tooltip';
 
+import { WysiwygSize } from './agridata-wysiwyg.model';
+
 /** A single toolbar toggle button: its icon, i18n label key, active-state signal and command. */
 interface ToolbarButton {
   readonly icon: typeof faBold;
@@ -168,7 +170,7 @@ function minVisibleTextLength(min: number): ValidatorFn {
  * only; server-side sanitization remains the authoritative boundary since the API can be written
  * directly, bypassing the editor.
  *
- * CommentLastReviewed: 2026-11-04
+ * CommentLastReviewed: 2026-12-08
  */
 @Component({
   selector: 'app-agridata-wysiwyg',
@@ -185,6 +187,7 @@ export class AgridataWysiwygComponent {
   protected readonly faList = faList;
   protected readonly faListOl = faListOl;
   protected readonly faTextSlash = faTextSlash;
+  protected readonly WysiwygSize = WysiwygSize;
   private readonly HEADING_ICONS = { 1: faH1, 2: faH2, 3: faH3 } as const;
 
   // Input properties
@@ -196,6 +199,8 @@ export class AgridataWysiwygComponent {
   readonly hasError = input<boolean>(false);
   readonly isViewMode = input<boolean>(false);
   readonly disabled = input<boolean>(false);
+  readonly size = input<WysiwygSize>(WysiwygSize.Medium);
+  readonly labelledBy = input<string>();
 
   readonly handleBlur = output<void>();
 
@@ -363,7 +368,12 @@ export class AgridataWysiwygComponent {
       content: typeof control?.value === 'string' ? cleanListHtml(control.value) : '',
       editable: !this.disabled(),
       editorProps: {
-        attributes: { class: 'rich-text-content min-h-40 px-4 py-3 focus:outline-none' },
+        // Merged with TipTap's role="textbox". Read at create time like id, ids don't change at runtime.
+        attributes: {
+          class: 'rich-text-content grow px-4 py-3 focus:outline-none',
+          'aria-multiline': 'true',
+          ...(this.labelledBy() && { 'aria-labelledby': this.labelledBy() }),
+        },
       },
     });
 

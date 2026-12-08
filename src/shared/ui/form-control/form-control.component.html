@@ -4,15 +4,19 @@
     [class.gap-2]="!isViewMode()"
     [class.gap-1]="isViewMode()"
   >
-    <label
-      [for]="id()"
-      class="font-medium leading-[130%] transition-all duration-300 ease-in-out w-fit"
-      [class.text-red-500]="hasError()"
-      [class.text-agridata-secondary-text]="isViewMode()"
-      [class.text-xs]="isViewMode()"
-    >
-      {{ label() }}
-    </label>
+    @if (label()) {
+      <label
+        [id]="labelId()"
+        [for]="id()"
+        class="font-medium leading-[130%] transition-all duration-300 ease-in-out w-fit"
+        [class.text-red-500]="hasError()"
+        [class.text-agridata-secondary-text]="isViewMode()"
+        [class.text-xs]="isViewMode()"
+        [class.sr-only]="hideLabel()"
+      >
+        {{ label() }}
+      </label>
+    }
     @if (controlType() === ControlTypes.INPUT) {
       <app-agridata-input
         class="grow"
@@ -76,9 +80,14 @@
             [hasError]="hasError()"
             [disabled]="isDisabled()"
             [isViewMode]="isViewMode()"
+            [size]="wysiwygSize()"
+            [labelledBy]="label() ? labelId() : undefined"
           />
         } @placeholder {
-          <div class="h-40 rounded-md border border-gray-300 bg-gray-50"></div>
+          <div
+            class="rounded-md border border-gray-300 bg-gray-50"
+            [class]="wysiwygSize() === WysiwygSize.Large ? 'h-120' : 'h-40'"
+          ></div>
         } @error {
           <!--
           The editor chunk failed to load. Falling back to an editable textarea would show the raw

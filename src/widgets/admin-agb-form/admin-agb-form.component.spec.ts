@@ -20,9 +20,11 @@ import {
 } from '@/shared/testing/mocks';
 import { createTranslocoTestingModule } from '@/shared/testing/transloco-testing.module';
 import { ToastService } from '@/shared/toast';
+import { LanguageTabsComponent } from '@/shared/ui/language-tabs';
 
 import { AdminAgbFormComponent } from './admin-agb-form.component';
 import { AGB_NEW_ID, FORCE_RELOAD_AGB_REVISIONS_STATE_PARAM } from './admin-agb-form.model';
+import { availableLangs } from '../../../transloco.config';
 
 describe('AdminAgbFormComponent', () => {
   let fixture: ComponentFixture<AdminAgbFormComponent>;
@@ -162,13 +164,34 @@ describe('AdminAgbFormComponent', () => {
       expect(component['isPublishConfirmOpen']()).toBe(false);
     });
 
+    it('should show and scroll to the first language with a missing AGB text', async () => {
+      const scrollSpy = vi.mocked(HTMLElement.prototype.scrollIntoView);
+      scrollSpy.mockClear();
+      component['getControl']('version').setValue('2.0.0');
+      component['getControl'](`agbText.${availableLangs[0]}`).setValue('<p>text</p>');
+
+      component['openPublishConfirm']();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const languageTabs = fixture.debugElement.query(By.directive(LanguageTabsComponent));
+      expect(languageTabs.componentInstance['activeLang']()).toBe(availableLangs[1]);
+      expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+      const missingTextControl = fixture.nativeElement
+        .querySelector(`#agb-text-${availableLangs[1]}`)
+        ?.closest('app-form-control');
+      expect(missingTextControl).toBeTruthy();
+      expect(scrollSpy.mock.contexts[0]).toBe(missingTextControl);
+      expect(component['isPublishConfirmOpen']()).toBe(false);
+    });
+
     describe('with a valid form', () => {
       let navigateSpy: ReturnType<typeof vi.spyOn>;
 
       beforeEach(() => {
         navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         component['getControl']('version').setValue('2.0.0');
-        for (const lang of component['availableLangs']) {
+        for (const lang of availableLangs) {
           component['getControl'](`agbText.${lang}`).setValue(`<p>${lang}</p>`);
         }
       });
