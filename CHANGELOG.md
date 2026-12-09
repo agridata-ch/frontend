@@ -1,3 +1,9 @@
+## [1.27.0-rc.6](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.5...v1.27.0-rc.6) (2026-12-09)
+
+### Features
+
+- **agb-form:** prefill last published agb content ([ec59463](https://github.com/agridata-ch/frontend/commit/ec59463614abfbbcec55e5bcfa8e1fb6583970e0)), references [DIGIB2-1891](https://github.com/agridata-ch/frontend/issues/-1891)
+
 ## [1.27.0-rc.5](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.4...v1.27.0-rc.5) (2026-12-08)
 
 ### Features
