@@ -509,7 +509,7 @@
             }
           },
           "burNotFound": "Le BUR saisi n'a pas été trouvé",
-          "resolvedUid": "IDE trouvée pour le BUR saisi : {{ uid }}"
+          "resolvedUid": "IDE trouvée"
         },
         "addBurs": "Ajouter des sites d'exploitation",
         "withdrawRequest": "Terminer la requête"

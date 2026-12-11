@@ -509,7 +509,7 @@
             }
           },
           "burNotFound": "La BUR inserita non è stata trovata",
-          "resolvedUid": "IDI trovata per la BUR inserita: {{ uid }}"
+          "resolvedUid": "IDI trovata"
         },
         "addBurs": "Aggiungi sedi operative",
         "withdrawRequest": "Terminare la richiesta"
