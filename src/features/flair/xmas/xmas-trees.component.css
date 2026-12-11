@@ -1,0 +1,16 @@
+/* halo behind the star of each tree; animated by XmasTreesComponent */
+.xmas-bell {
+  position: absolute;
+  top: -1px;
+  left: calc(50% - 5.5px);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff6b0 0,
+    rgb(245 197 66 / 0.6) 45%,
+    rgb(245 197 66 / 0) 100%
+  );
+  opacity: 0;
+}

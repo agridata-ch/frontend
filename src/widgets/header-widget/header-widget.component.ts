@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AgridataStateService } from '@/entities/api/agridata-state.service';
 import { CmsService, StrapiCollectionTypeResponse } from '@/entities/cms';
 import { environment } from '@/environments/environment';
+import { FlairComponent } from '@/features/flair';
 import { LanguageSelectComponent } from '@/features/language-select';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { I18nPipe, I18nService } from '@/shared/i18n';
@@ -34,6 +35,7 @@ import { NotificationOverlayComponent } from '@/widgets/notification-overlay';
     ButtonComponent,
     ContactSupportInfoComponent,
     NotificationOverlayComponent,
+    FlairComponent,
   ],
   templateUrl: './header-widget.component.html',
   styleUrl: './header-widget.component.css',

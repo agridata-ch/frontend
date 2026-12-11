@@ -10,13 +10,14 @@
     </span>
   </div>
 }
-<div class="px-12 flex justify-between bg-agridata-primary-text text-white h-25">
-  <a class="agridata-logo text-[40px] flex items-center shrink min-w-10" routerLink="/">
+<div class="relative px-12 flex justify-between bg-agridata-primary-text text-white h-25">
+  <a class="agridata-logo relative text-[40px] flex items-center shrink min-w-10" routerLink="/">
     <img
       src="/assets/images/agridata-logo.svg"
       alt="Agridata Logo"
       class="h-12.5 w-auto max-w-full"
     />
+    <app-flair />
   </a>
 
   @if (!isAuthenticated()) {

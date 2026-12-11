@@ -1,0 +1,162 @@
+/*
+ * Global (unencapsulated) styles of XmasComponent, loaded only while Christmas mode is active.
+ * Still gated on the `xmas` class on <html> (set by FlairService) as a safety net.
+ */
+
+/* ---------- Christmas: header ---------- */
+
+/* Santa hat on the logo (rendered by XmasComponent inside the logo link) */
+.flair-hat {
+  position: absolute;
+  top: calc(50% - 46px);
+  left: calc(100% - 18px);
+  width: 44px;
+  height: 40px;
+  background: url('/assets/images/flair/santa-hat.svg') no-repeat center / contain;
+  transform: rotate(16deg);
+  pointer-events: none;
+}
+
+/* the header bar = the logo's parent */
+html.xmas :has(> .agridata-logo) {
+  touch-action: pan-y;
+}
+
+html.xmas :has(> .agridata-logo)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    url('/assets/images/flair/snowflakes.svg'), url('/assets/images/flair/snowflakes.svg');
+  background-size:
+    200px 200px,
+    130px 130px;
+  opacity: 0.7;
+  animation: flair-header-snow 12s linear infinite;
+}
+
+@keyframes flair-header-snow {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      40px 200px,
+      -30px 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.xmas :has(> .agridata-logo)::before {
+    animation: none;
+  }
+}
+
+/* ---------- Christmas: snowstorm (rub the header) ---------- */
+
+@keyframes flair-storm {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      900px 900px,
+      600px 600px;
+  }
+}
+
+@keyframes flair-storm-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.xmas-storm body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background-image:
+      url('/assets/images/flair/snowflakes.svg'), url('/assets/images/flair/snowflakes.svg');
+    background-size:
+      300px 300px,
+      200px 200px;
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.4));
+    /* fade duration must match STORM_DURATION_MS in XmasComponent */
+    animation:
+      flair-storm 2s linear infinite,
+      flair-storm-fade 8s ease-in forwards;
+  }
+}
+
+/* ---------- Christmas: avatars as tree baubles ---------- */
+
+html.xmas app-agridata-avatar {
+  position: relative;
+  display: inline-block;
+  transform: rotate(12deg);
+}
+
+/* bauble keeps the avatar's own skin colors; no border, the shading below gives the shape */
+html.xmas app-agridata-avatar .agridata-avatar {
+  position: relative;
+}
+
+/* glossy highlight + sphere shading */
+html.xmas app-agridata-avatar .agridata-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 30% 26%,
+      rgb(255 255 255 / 0.7) 0 6%,
+      rgb(255 255 255 / 0.18) 16%,
+      transparent 34%
+    ),
+    /* lit from the highlight side, so the shade falls off gradually instead of ringing the rim */
+    radial-gradient(circle at 35% 30%, transparent 30%, rgb(0 0 0 / 0.35) 100%);
+  pointer-events: none;
+}
+
+/* ridged gold cap */
+html.xmas app-agridata-avatar::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: 50%;
+  width: 12px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 1px 1px;
+  background: repeating-linear-gradient(90deg, #f7dc7a 0 2px, #b8860b 2px 3px);
+  pointer-events: none;
+}
+
+/* hanging loop */
+html.xmas app-agridata-avatar::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%);
+  border: 1.5px solid #b8860b;
+  border-bottom: none;
+  border-radius: 50% 50% 0 0;
+  pointer-events: none;
+}
