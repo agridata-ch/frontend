@@ -1,3 +1,9 @@
+## [1.27.0-rc.8](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.7...v1.27.0-rc.8) (2026-12-11)
+
+### Features
+
+- **ui-improvements:** improve ui ([707fc77](https://github.com/agridata-ch/frontend/commit/707fc77f67175ad9d28c3dfc69aa51369a79097e))
+
 ## [1.27.0-rc.7](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.6...v1.27.0-rc.7) (2026-12-11)
 
 ### Features
