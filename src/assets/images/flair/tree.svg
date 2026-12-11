@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -3 28 39">
+  <style>
+    .light { animation: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .light { animation: twinkle 1.6s ease-in-out infinite; }
+      .l2 { animation-delay: 0.4s; }
+      .l3 { animation-delay: 0.8s; }
+      .l4 { animation-delay: 1.2s; }
+    }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  </style>
+  <rect x="12" y="29" width="4" height="7" fill="#7a4a24"/>
+  <path d="M14 2 L24 16 H19 L26 29 H2 L9 16 H4 Z" fill="#2f8f3a"/>
+  <path d="M14 0 L15.2 2.6 L18 2.8 L15.9 4.6 L16.6 7.4 L14 5.9 L11.4 7.4 L12.1 4.6 L10 2.8 L12.8 2.6 Z" fill="#f5c542"/>
+  <circle class="light" cx="12" cy="12" r="1.4" fill="#f5c542"/>
+  <circle class="light l2" cx="17" cy="15" r="1.4" fill="#e23b3b"/>
+  <circle class="light l3" cx="9" cy="22" r="1.4" fill="#4fb3ff"/>
+  <circle class="light l4" cx="19" cy="24" r="1.4" fill="#f5c542"/>
+  <circle class="light l2" cx="14" cy="19" r="1.4" fill="#fff"/>
+</svg>

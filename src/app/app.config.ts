@@ -2,6 +2,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   ErrorHandler,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
@@ -22,6 +24,7 @@ import { impersonationInterceptor } from '@/app/interceptors/impersonation-inter
 import { AgridataTitleStrategy } from '@/app/title.strategy';
 import { Configuration } from '@/entities/openapi';
 import { environment } from '@/environments/environment';
+import { FlairService } from '@/features/flair';
 import { i18nConfig } from '@/shared/i18n/i18n.config';
 import { GA_MEASUREMENT_ID, GA_SCRIPT_URL } from '@/shared/lib/analytics.config';
 import { oidcConfig } from '@/shared/lib/auth';
@@ -37,6 +40,7 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useClass: AgridataTitleStrategy },
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
+    provideAppInitializer(() => inject(FlairService).start()),
     provideRouter(
       routes,
       withComponentInputBinding(),
