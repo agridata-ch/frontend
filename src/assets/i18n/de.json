@@ -509,7 +509,7 @@
             }
           },
           "burNotFound": "Die eingegebene BUR wurde nicht gefunden",
-          "resolvedUid": "Gefundene UID zur eingegebenen BUR: {{ uid }}"
+          "resolvedUid": "Gefundene UID"
         },
         "addBurs": "Betriebstätten hinzufügen",
         "withdrawRequest": "Anfrage beenden"

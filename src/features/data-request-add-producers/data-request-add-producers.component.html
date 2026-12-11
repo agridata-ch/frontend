@@ -8,50 +8,38 @@
   <div class="flex flex-col gap-6">
     <span class="whitespace-pre-line">{{ t('description') }}</span>
 
-    <div class="flex" appViewSection [isViewMode]="isUidViewMode()">
-      <div
-        class="flex justify-between items-center"
-        [class.py-3]="isUidViewMode()"
-        [class.pr-5]="isUidViewMode()"
-      >
-        <div class="flex flex-col gap-2 grow">
-          <label
-            class="text-sm"
-            for="add-producers-uid"
-            [class.text-agridata-secondary-text]="isUidViewMode()"
-            [class.text-xs]="isUidViewMode()"
-            [class.pl-5]="isUidViewMode()"
-          >
-            {{ t('uidLabel') }}
-          </label>
-          <app-agridata-input
-            [id]="'add-producers-uid'"
-            [value]="searchValue()"
-            [placeholder]="t('uidPlaceholder')"
-            [hasError]="hasUidError()"
-            [maxCharacters]="15"
-            (handleInput)="searchValue.set($event)"
-            [disabled]="isUidViewMode()"
-            [isViewMode]="isUidViewMode()"
-          />
-          @if (showUidInvalid()) {
-            <p class="text-sm text-red-500" role="alert">{{ t('uidInvalid') }}</p>
-          } @else if (uidNotFound()) {
-            <p class="text-sm text-red-500" role="alert">
-              {{ t(isValidBur() ? 'burNotFound' : 'noResults') }}
-            </p>
-          }
-          @if (isValidBur() && resolvedUid()) {
-            <span class="text-sm text-agridata-secondary-text" [class.pl-5]="isUidViewMode()">
-              {{ t('resolvedUid', { uid: resolvedUid() }) }}
-            </span>
+    <div class="flex flex-col gap-2">
+      <label class="text-sm" for="add-producers-uid">{{ t('uidLabel') }}</label>
+      <app-agridata-input
+        [id]="'add-producers-uid'"
+        [value]="searchValue()"
+        [placeholder]="t('uidPlaceholder')"
+        [hasError]="hasUidError()"
+        [maxCharacters]="15"
+        (handleInput)="searchValue.set($event)"
+      />
+      @if (showUidInvalid()) {
+        <p class="text-sm text-red-500" role="alert">{{ t('uidInvalid') }}</p>
+      } @else if (uidNotFound()) {
+        <p class="text-sm text-red-500" role="alert">
+          {{ t(isValidBur() ? 'burNotFound' : 'noResults') }}
+        </p>
+      }
+    </div>
+
+    @if (resolvedUid()) {
+      <div appViewSection isViewMode data-testid="add-producers-found-uid">
+        <div class="flex justify-between items-center gap-4 py-3 px-5">
+          <div class="flex flex-col gap-2">
+            <span class="text-xs text-agridata-secondary-text">{{ t('resolvedUid') }}</span>
+            <span>{{ resolvedUid() }}</span>
+          </div>
+          @if (badgeState()) {
+            <app-consent-request-state-badge [stateCode]="badgeState()" [size]="BadgeSize.SM" />
           }
         </div>
-        @if (badgeState()) {
-          <app-consent-request-state-badge [stateCode]="badgeState()" [size]="BadgeSize.SM" />
-        }
       </div>
-    </div>
+    }
 
     @if (dataRequest().burPresent && entries().length > 0) {
       <div class="flex flex-col gap-2">

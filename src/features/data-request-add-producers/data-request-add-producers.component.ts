@@ -47,10 +47,12 @@ interface ProducerEntry {
  * one selectable entry per still-missing producer, preselecting a searched BUR. When the data
  * request has no BUR products, or the UID has no BURs (shown as a hint in the BUR list), the entry
  * is the UID itself and is flagged if already added.
+ * The search field always stays editable; the found UID and its consent state are shown in a
+ * separate view item below it.
  * Submitting creates the consent requests for the selected producers, shows a toast and closes the
  * modal.
  *
- * CommentLastReviewed: 2026-11-11
+ * CommentLastReviewed: 2026-12-11
  */
 @Component({
   selector: 'app-data-request-add-producers',
@@ -115,8 +117,6 @@ export class DataRequestAddProducersComponent {
   );
   protected readonly isValidUid = computed(() => UID_REGEX.test(this.searchTerm()));
   protected readonly isValidBur = computed(() => BUR_REGEX.test(this.searchTerm()));
-  // Stay editable while the UID is flagged as already added, so the user can correct it.
-  protected readonly isUidViewMode = computed(() => this.entries().length > 0);
 
   // Only a complete, valid UID or BUR triggers the lookup; a BUR is resolved to its UID first.
   protected readonly lookupResource = resource({
