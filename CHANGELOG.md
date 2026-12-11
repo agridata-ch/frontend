@@ -1,3 +1,9 @@
+## [1.27.0-rc.7](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.6...v1.27.0-rc.7) (2026-12-11)
+
+### Features
+
+- **data-request:** optimize add producer ([84691f8](https://github.com/agridata-ch/frontend/commit/84691f875b6f98af22537a22629ed027c0166cb6)), references [DIGIB2-1893](https://github.com/agridata-ch/frontend/issues/-1893)
+
 ## [1.27.0-rc.6](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.5...v1.27.0-rc.6) (2026-12-09)
 
 ### Features
