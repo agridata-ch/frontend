@@ -1,3 +1,9 @@
+## [1.27.0-rc.9](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.8...v1.27.0-rc.9) (2026-12-12)
+
+### Features
+
+- **cicd:** security hardening ([9ba9024](https://github.com/agridata-ch/frontend/commit/9ba90248ccb7f5e44ce4dc0be481949e42ec60b7))
+
 ## [1.27.0-rc.8](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.7...v1.27.0-rc.8) (2026-12-11)
 
 ### Features
