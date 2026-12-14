@@ -1,3 +1,9 @@
+## [1.27.0-rc.11](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.10...v1.27.0-rc.11) (2026-12-14)
+
+### Bug Fixes
+
+- **agb-page:** wrap text so it can break ([e3394b1](https://github.com/agridata-ch/frontend/commit/e3394b18b3608838809875e83a06c94cce8390ff)), references [DIGIB2-1992](https://github.com/agridata-ch/frontend/issues/-1992)
+
 ## [1.27.0-rc.10](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.9...v1.27.0-rc.10) (2026-12-14)
 
 ### Features
