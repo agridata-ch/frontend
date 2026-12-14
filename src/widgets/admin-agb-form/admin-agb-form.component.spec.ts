@@ -22,9 +22,9 @@ import { createTranslocoTestingModule } from '@/shared/testing/transloco-testing
 import { ToastService } from '@/shared/toast';
 import { LanguageTabsComponent } from '@/shared/ui/language-tabs';
 
+import { availableLangs } from '../../../transloco.config';
 import { AdminAgbFormComponent } from './admin-agb-form.component';
 import { AGB_NEW_ID, FORCE_RELOAD_AGB_REVISIONS_STATE_PARAM } from './admin-agb-form.model';
-import { availableLangs } from '../../../transloco.config';
 
 describe('AdminAgbFormComponent', () => {
   let fixture: ComponentFixture<AdminAgbFormComponent>;

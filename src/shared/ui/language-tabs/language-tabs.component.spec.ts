@@ -6,9 +6,9 @@ import { By } from '@angular/platform-browser';
 import { createTranslocoTestingModule } from '@/shared/testing/transloco-testing.module';
 import { AgridataTabsComponent } from '@/shared/ui/agridata-tabs';
 
+import { availableLangs } from '../../../../transloco.config';
 import { LanguageTabDirective } from './language-tab.directive';
 import { LanguageTabsComponent } from './language-tabs.component';
-import { availableLangs } from '../../../../transloco.config';
 
 @Component({
   imports: [LanguageTabDirective, LanguageTabsComponent],
