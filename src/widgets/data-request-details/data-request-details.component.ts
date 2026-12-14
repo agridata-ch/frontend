@@ -22,12 +22,12 @@ import { AuthService } from '@/shared/lib/auth';
 import { ScrollFadeDirective } from '@/shared/scroll-fade';
 import { SidepanelComponent } from '@/shared/sidepanel';
 import { AgridataTabsComponent, Tab } from '@/shared/ui/agridata-tabs';
+import { DataRequestContentComponent } from '@/widgets/data-request-content';
+import { DataRequestDetailsContractComponent } from '@/widgets/data-request-details-contract';
+import { DataRequestDetailsProducersComponent } from '@/widgets/data-request-details-producers';
 
 import { DataRequestDetailsRequestComponent } from './data-request-details-request';
 import { DETAILS_TABS_ID } from './data-request-details.model';
-import { DataRequestContentComponent } from '../data-request-content';
-import { DataRequestDetailsContractComponent } from '../data-request-details-contract/data-request-details-contract.component';
-import { DataRequestDetailsProducersComponent } from '../data-request-details-producers';
 
 /**
  * Displays detailed information about a data request in a sidepanel with tabs.

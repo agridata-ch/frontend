@@ -25,10 +25,10 @@ import {
   MultiSelectCategory,
   MultiSelectOption,
 } from '@/shared/ui/agridata-multi-select';
+import { SearchInputComponent } from '@/shared/ui/search-input';
 import { createOpenAboveSignal } from '@/shared/utils';
 
 import { AgridataMultiSelectOptionComponent } from './agridata-multi-select-option/agridata-multi-select-option.component';
-import { SearchInputComponent } from '../search-input/search-input.component';
 
 /**
  * Implements the multi-select logic. It manages dropdown state, tracks selected options, and

@@ -14,8 +14,8 @@ import { FormGroup } from '@angular/forms';
 import { I18nService } from '@/shared/i18n';
 import { AgridataTabsComponent, Tab } from '@/shared/ui/agridata-tabs';
 
-import { LanguageTabDirective } from './language-tab.directive';
 import { availableLangs } from '../../../../transloco.config';
+import { LanguageTabDirective } from './language-tab.directive';
 
 /**
  * Shows one tab per available language and renders the projected `appLanguageTab` template for

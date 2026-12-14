@@ -15,10 +15,9 @@ import {
 } from '@/shared/testing/mocks';
 import { createTranslocoTestingModule } from '@/shared/testing/transloco-testing.module';
 import { dataProductFormsModel, FORM_TAB_IDS } from '@/widgets/data-product-detail-form';
-
-import { DataProductDetailDocumentsComponent } from './data-product-detail-documents.component';
-import { DocumentUploadStatus } from '../document-upload.model';
-import { DocumentUploadStore } from '../document-upload.store';
+import { DataProductDetailDocumentsComponent } from '@/widgets/data-product-detail-form/data-product-detail-links-documents/data-product-detail-documents';
+import { DocumentUploadStatus } from '@/widgets/data-product-detail-form/data-product-detail-links-documents/document-upload.model';
+import { DocumentUploadStore } from '@/widgets/data-product-detail-form/data-product-detail-links-documents/document-upload.store';
 
 function pdf(name: string): File {
   return new File(['content'], name, { type: 'application/pdf' });

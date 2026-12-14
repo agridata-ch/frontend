@@ -8,8 +8,8 @@ import { FormControlComponent } from '@/shared/ui/form-control';
 import { ControlTypes } from '@/shared/ui/form-control/form-control.model';
 import { LinkedTextParts, parseLinkedText } from '@/shared/utils';
 
-import { PURPOSE_PDF_FILENAMES } from './data-request-form-request-description.model';
 import { availableLangs } from '../../../../../transloco.config';
+import { PURPOSE_PDF_FILENAMES } from './data-request-form-request-description.model';
 
 /**
  * Displays the multilingual title, description and purpose fields of a data request form.
