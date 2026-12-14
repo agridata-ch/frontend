@@ -1,3 +1,9 @@
+## [1.27.0-rc.10](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.9...v1.27.0-rc.10) (2026-12-14)
+
+### Features
+
+- **deps:** dependency update ([f030a74](https://github.com/agridata-ch/frontend/commit/f030a744f160fb589d5c66adc31e0dc752f52e6c)), references [DIGIB2-1935](https://github.com/agridata-ch/frontend/issues/-1935)
+
 ## [1.27.0-rc.9](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.8...v1.27.0-rc.9) (2026-12-12)
 
 ### Features
