@@ -1,3 +1,9 @@
+## [1.27.0-rc.12](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.11...v1.27.0-rc.12) (2026-12-15)
+
+### Features
+
+- **data-request:** withrawn producer can be added again ([1951615](https://github.com/agridata-ch/frontend/commit/195161565cafa1dadd0e736c9e31418c5f5e1f9f)), references [DIGIB2-1918](https://github.com/agridata-ch/frontend/issues/-1918)
+
 ## [1.27.0-rc.11](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.10...v1.27.0-rc.11) (2026-12-14)
 
 ### Bug Fixes
