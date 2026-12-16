@@ -1,3 +1,9 @@
+## [1.27.0-rc.13](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.12...v1.27.0-rc.13) (2026-12-16)
+
+### Features
+
+- **my-farm:** support impersonation for my-farm ([1a636b4](https://github.com/agridata-ch/frontend/commit/1a636b44b91f43a8dd7291ccf42b555fe9f2d4e8)), references [DIGIB2-1996](https://github.com/agridata-ch/frontend/issues/-1996)
+
 ## [1.27.0-rc.12](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.11...v1.27.0-rc.12) (2026-12-15)
 
 ### Features
