@@ -2,6 +2,7 @@ import { inject, Service } from '@angular/core';
 
 import { DataProductDocumentMetadataDto, PublicDataProductDto } from '@/entities/openapi';
 
+import { AgridataStateService } from './agridata-state.service';
 import { DataProductDocumentService } from './data-product-document.service';
 import { DataProductService } from './data-product.service';
 
@@ -19,19 +20,22 @@ export interface DataProductSource {
  * catalog) and the authenticated ones (producers may read all active products). Lets a view stay
  * agnostic of which API it is talking to.
  *
- * CommentLastReviewed: 2026-11-18
+ * CommentLastReviewed: 2026-12-17
  */
 @Service()
 export class DataProductSourcesService {
   private readonly dataProductService = inject(DataProductService);
   private readonly documentService = inject(DataProductDocumentService);
+  private readonly stateService = inject(AgridataStateService);
 
   readonly internalSource: DataProductSource = {
     downloadDocument: (productId, documentId) =>
-      this.documentService.downloadDocument(productId, documentId),
-    getProduct: (productId) => this.dataProductService.getDataProductById(productId),
+      this.documentService.downloadDocument(productId, documentId, this.stateService.actingRole()),
+    getProduct: (productId) =>
+      this.dataProductService.getDataProductById(productId, this.stateService.actingRole()),
     isPublic: false,
-    listDocuments: (productId) => this.documentService.listDocuments(productId),
+    listDocuments: (productId) =>
+      this.documentService.listDocuments(productId, this.stateService.actingRole()),
   };
 
   readonly publicSource: DataProductSource = {

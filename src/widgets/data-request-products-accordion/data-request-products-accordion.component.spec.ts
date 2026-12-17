@@ -1,9 +1,14 @@
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { AgridataStateService } from '@/entities/api/agridata-state.service';
 import { DataProductDto } from '@/entities/openapi';
 import { I18nService } from '@/shared/i18n';
-import { createMockI18nService, MockI18nService } from '@/shared/testing/mocks';
+import {
+  createMockAgridataStateService,
+  createMockI18nService,
+  MockI18nService,
+} from '@/shared/testing/mocks';
 
 import { DataRequestProductsAccordionComponent } from './data-request-products-accordion.component';
 
@@ -36,7 +41,10 @@ describe('DataRequestProductsAccordionComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [DataRequestProductsAccordionComponent],
-      providers: [{ provide: I18nService, useValue: i18nService }],
+      providers: [
+        { provide: AgridataStateService, useValue: createMockAgridataStateService() },
+        { provide: I18nService, useValue: i18nService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DataRequestProductsAccordionComponent);
