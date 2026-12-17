@@ -4,6 +4,10 @@ on:
       account-id:
         required: true
         type: string
+      environment:
+        required: true
+        type: string
+        description: 'GitHub environment (develop, testing, integration, production) that gates the deployment role'
       cloudfront-origin-path:
         required: true
         type: string
@@ -12,6 +16,7 @@ jobs:
   set-cloudfront-origin-path:
     name: Set cloudfront origin path
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
     timeout-minutes: 15
     env:
       AWS_REGION: eu-central-2
@@ -22,7 +27,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::${{ inputs.account-id }}:role/agridata-application-deployment-role
+          role-to-assume: arn:aws:iam::${{ inputs.account-id }}:role/agridata-frontend-deployment-role
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Set CloudFront origin path

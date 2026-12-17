@@ -66,6 +66,11 @@
         <fa-icon [icon]="faTextSlash" />
       </button>
     </fieldset>
-    <div [id]="id()" #editorHost class="max-h-80 overflow-y-auto"></div>
+    <div
+      [id]="id()"
+      #editorHost
+      class="flex flex-col overflow-y-auto"
+      [class]="size() === WysiwygSize.Large ? 'min-h-120 max-h-[60vh]' : 'min-h-40 max-h-80'"
+    ></div>
   </div>
 }

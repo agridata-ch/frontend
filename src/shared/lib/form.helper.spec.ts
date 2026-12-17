@@ -11,6 +11,7 @@ import {
   FormModel,
   getErrorMessage,
   getFormArray,
+  getFormGroup,
   JsonSchema,
   populateFormFromDto,
   setControlValue,
@@ -521,6 +522,21 @@ describe('Form Helper', () => {
       expect(array).toHaveLength(2);
       expect(array.at(0).get('displayText')?.value).toBe('Docs');
       expect(array.at(1).get('url')?.value).toBe('https://api.example.com');
+    });
+  });
+
+  describe('getFormGroup', () => {
+    const form = new FormGroup({
+      nested: new FormGroup({ de: new FormControl('') }),
+      plain: new FormControl(''),
+    });
+
+    it('should return the nested form group', () => {
+      expect(getFormGroup(form, 'nested')).toBe(form.get('nested'));
+    });
+
+    it.each(['plain', 'missing'])('should throw when %s is no form group', (key) => {
+      expect(() => getFormGroup(form, key)).toThrow(key);
     });
   });
 });

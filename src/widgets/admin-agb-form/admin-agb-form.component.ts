@@ -11,6 +11,7 @@ import {
   resource,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { faSpinnerThird } from '@awesome.me/kit-0b6d1ed528/icons/duotone/solid';
@@ -28,14 +29,17 @@ import { createResourceErrorHandlerEffect } from '@/shared/lib/api.helper';
 import {
   flattenFormGroup,
   getFormControlWithMessages,
+  getFormGroup,
   populateFormFromDto,
 } from '@/shared/lib/form.helper';
 import { ScrollFadeDirective } from '@/shared/scroll-fade';
 import { SidepanelComponent } from '@/shared/sidepanel';
 import { ToastService, ToastType } from '@/shared/toast';
 import { AgridataToggleComponent } from '@/shared/ui/agridata-toggle';
+import { WysiwygSize } from '@/shared/ui/agridata-wysiwyg';
 import { ButtonComponent, ButtonVariants } from '@/shared/ui/button';
 import { ControlTypes, FormControlComponent } from '@/shared/ui/form-control';
+import { LanguageTabDirective, LanguageTabsComponent } from '@/shared/ui/language-tabs';
 import { ModalComponent } from '@/shared/ui/modal';
 import { ViewSectionDirective } from '@/shared/view-section';
 
@@ -50,13 +54,13 @@ import {
   toAgbCreateDto,
   toAgbFormValue,
 } from './admin-agb-form.model';
-import { availableLangs } from '../../../transloco.config';
 
 /**
  * Sidepanel for creating a new AGB revision (route id `new`) or viewing an existing one.
- * In view mode the revision is loaded by id and shown read-only.
+ * In view mode the revision is loaded by id and shown read-only. In create mode the text is
+ * prefilled from the current revision.
  *
- * CommentLastReviewed: 2026-11-10
+ * CommentLastReviewed: 2026-12-08
  */
 @Component({
   selector: 'app-admin-agb-form',
@@ -67,6 +71,8 @@ import { availableLangs } from '../../../transloco.config';
     FaIconComponent,
     FormControlComponent,
     I18nDirective,
+    LanguageTabDirective,
+    LanguageTabsComponent,
     ModalComponent,
     ScrollFadeDirective,
     SidepanelComponent,
@@ -85,11 +91,11 @@ export class AdminAgbFormComponent {
   private readonly toastService = inject(ToastService);
 
   // Constants
-  protected readonly availableLangs = availableLangs;
   protected readonly ButtonVariants = ButtonVariants;
   protected readonly ControlTypes = ControlTypes;
   protected readonly today = format(new Date(), 'yyyy-MM-dd'); // local date, <input type="date"> format
   protected readonly faSpinnerThird = faSpinnerThird;
+  protected readonly WysiwygSize = WysiwygSize;
 
   // Input properties
   readonly agbId = input<string>();
@@ -101,10 +107,16 @@ export class AdminAgbFormComponent {
   protected readonly isPublishing = signal(false);
 
   protected readonly form = buildAgbForm(this.i18nService);
+  protected readonly agbTextGroup = getFormGroup(this.form, 'agbText');
+  private readonly languageTabs = viewChild(LanguageTabsComponent);
 
+  // In create mode this loads the current revision, whose text the new one starts from.
   protected readonly fetchAgbRevisionResource = resource({
-    params: () => (this.isViewMode() ? this.agbId() : undefined),
-    loader: ({ params }) => this.agbService.fetchAgbRevision(params),
+    params: () => this.agbId(),
+    loader: ({ params }) =>
+      params === AGB_NEW_ID
+        ? this.agbService.fetchAgbs()
+        : this.agbService.fetchAgbRevision(params),
   });
 
   // Computed Signals
@@ -139,18 +151,23 @@ export class AdminAgbFormComponent {
   });
 
   private readonly fillFormEffect = effect(() => {
-    const revision = this.fetchAgbRevisionResource.value();
-    if (!revision) {
-      // The component instance is reused when navigating from a viewed revision to `new`.
-      untracked(() => {
-        this.hasEnforceConsentDate.set(false);
-        this.form.reset(EMPTY_AGB_FORM_VALUE);
-      });
-      return;
-    }
+    // value() throws in error state, e.g. when no current revision exists yet.
+    const revision = this.fetchAgbRevisionResource.hasValue()
+      ? this.fetchAgbRevisionResource.value()
+      : undefined;
     untracked(() => {
-      this.hasEnforceConsentDate.set(!!revision.enforceConsentFrom);
-      populateFormFromDto(this.form, toAgbFormValue(revision), agbFormsModel);
+      if (revision && this.isViewMode()) {
+        this.hasEnforceConsentDate.set(!!revision.enforceConsentFrom);
+        populateFormFromDto(this.form, toAgbFormValue(revision), agbFormsModel);
+        return;
+      }
+      // Create mode (the instance is reused when navigating from a viewed revision to `new`):
+      // start from the current revision's text only.
+      this.hasEnforceConsentDate.set(false);
+      this.form.reset({
+        ...EMPTY_AGB_FORM_VALUE,
+        agbText: revision?.agbText ?? EMPTY_AGB_FORM_VALUE.agbText,
+      });
     });
   });
 
@@ -190,7 +207,11 @@ export class AdminAgbFormComponent {
 
   protected openPublishConfirm(): void {
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.languageTabs()?.activateFirstInvalid();
+      this.scrollToError();
+      return;
+    }
     this.isPublishConfirmOpen.set(true);
   }
 
@@ -207,7 +228,7 @@ export class AdminAgbFormComponent {
     this.scrollToError();
   }
 
-  /** Scrolls the sidepanel up to the field showing the backend error, once it is rendered. */
+  /** Scrolls the sidepanel to the first field showing an error, once it is rendered. */
   private scrollToError(): void {
     afterNextRender(
       () =>

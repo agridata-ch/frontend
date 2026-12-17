@@ -20,7 +20,9 @@ import {
 } from '@/shared/testing/mocks';
 import { createTranslocoTestingModule } from '@/shared/testing/transloco-testing.module';
 import { ToastService } from '@/shared/toast';
+import { LanguageTabsComponent } from '@/shared/ui/language-tabs';
 
+import { availableLangs } from '../../../transloco.config';
 import { AdminAgbFormComponent } from './admin-agb-form.component';
 import { AGB_NEW_ID, FORCE_RELOAD_AGB_REVISIONS_STATE_PARAM } from './admin-agb-form.model';
 
@@ -115,8 +117,45 @@ describe('AdminAgbFormComponent', () => {
       expect(text).toContain(mockAgbRevision.agbText?.it);
     });
 
-    it('should not fetch in create mode', () => {
+    it('should not fetch a revision by id in create mode', () => {
       expect(agbService.fetchAgbRevision).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('create mode prefill', () => {
+    it('should prefill only the AGB text from the current revision', () => {
+      expect(agbService.fetchAgbs).toHaveBeenCalled();
+      expect(component['getControl']('agbText.de').value).toBe(mockAgbRevision.agbText?.de);
+      expect(component['getControl']('agbText.fr').value).toBe(mockAgbRevision.agbText?.fr);
+      expect(component['getControl']('agbText.it').value).toBe(mockAgbRevision.agbText?.it);
+      expect(component['getControl']('version').value).toBe('');
+      expect(component['getControl']('enforceConsentFrom').value).toBe('');
+      expect(component['hasEnforceConsentDate']()).toBe(false);
+    });
+
+    it('should replace a viewed revision with the current text when switching to new', async () => {
+      const current = { ...mockAgbRevision, agbText: { de: 'cur-de', fr: 'cur-fr', it: 'cur-it' } };
+      agbService.fetchAgbs.mockResolvedValue(current);
+      componentRef.setInput('agbId', 'agb-1');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      componentRef.setInput('agbId', AGB_NEW_ID);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component['getControl']('version').value).toBe('');
+      expect(component['getControl']('agbText.de').value).toBe('cur-de');
+    });
+
+    it('should leave the text empty when there is no current revision', async () => {
+      agbService.fetchAgbs.mockRejectedValueOnce(new Error('not found'));
+      const newFixture = TestBed.createComponent(AdminAgbFormComponent);
+      newFixture.componentRef.setInput('agbId', AGB_NEW_ID);
+      newFixture.detectChanges();
+      await newFixture.whenStable();
+
+      expect(newFixture.componentInstance['getControl']('agbText.de').value).toBe('');
     });
   });
 
@@ -162,13 +201,35 @@ describe('AdminAgbFormComponent', () => {
       expect(component['isPublishConfirmOpen']()).toBe(false);
     });
 
+    it('should show and scroll to the first language with a missing AGB text', async () => {
+      const scrollSpy = vi.mocked(HTMLElement.prototype.scrollIntoView);
+      scrollSpy.mockClear();
+      component['getControl']('version').setValue('2.0.0');
+      component['getControl'](`agbText.${availableLangs[1]}`).setValue('');
+      component['getControl'](`agbText.${availableLangs[2]}`).setValue('');
+
+      component['openPublishConfirm']();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const languageTabs = fixture.debugElement.query(By.directive(LanguageTabsComponent));
+      expect(languageTabs.componentInstance['activeLang']()).toBe(availableLangs[1]);
+      expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+      const missingTextControl = fixture.nativeElement
+        .querySelector(`#agb-text-${availableLangs[1]}`)
+        ?.closest('app-form-control');
+      expect(missingTextControl).toBeTruthy();
+      expect(scrollSpy.mock.contexts[0]).toBe(missingTextControl);
+      expect(component['isPublishConfirmOpen']()).toBe(false);
+    });
+
     describe('with a valid form', () => {
       let navigateSpy: ReturnType<typeof vi.spyOn>;
 
       beforeEach(() => {
         navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         component['getControl']('version').setValue('2.0.0');
-        for (const lang of component['availableLangs']) {
+        for (const lang of availableLangs) {
           component['getControl'](`agbText.${lang}`).setValue(`<p>${lang}</p>`);
         }
       });

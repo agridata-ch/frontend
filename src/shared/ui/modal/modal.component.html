@@ -1,24 +1,36 @@
-@if (open()) {
-  <div class="fixed h-screen inset-0 z-50 flex items-center justify-center bg-gray-900/50">
-    <!-- popup container -->
-    <div
-      class="bg-white border border-gray-300 sm:rounded-lg shadow-lg p-6 sm:m-4 h-screen sm:h-fit w-full sm:w-fit sm:max-h-11/12 overflow-y-auto overflow-x-hidden max-w-full sm:max-w-3xl"
-    >
-      <!-- Header with title and close button -->
-      <div class="flex gap-4 justify-between items-center mb-4">
-        <h2 class="flex-1 min-w-0 text-center wrap-break-word">{{ title() }}</h2>
-        @if (showCloseButton()) {
-          <app-agridata-button
-            [ariaLabel]="'common.ariaLabel.close' | i18n"
-            [variant]="ButtonVariants.Icon"
-            [dataTestId]="dataTestId() ? dataTestId() + '-close' : undefined"
-            (handleClick)="close()"
-          >
-            <fa-icon [icon]="closeIcon"></fa-icon>
-          </app-agridata-button>
-        }
-      </div>
-      <ng-content></ng-content>
+<!-- showModal() (see showDialog) puts the dialog in the top layer: focus trap, inert page, backdrop -->
+<dialog
+  #dialog
+  tabindex="-1"
+  class="flex-col bg-white border border-gray-300 sm:rounded-lg shadow-lg px-10 pt-6 pb-10 m-0 sm:m-auto h-dvh max-h-none w-full max-w-full sm:h-fit sm:max-h-11/12 overflow-hidden focus:outline-none backdrop:bg-gray-900/50 open:flex"
+  [attr.aria-label]="title() || null"
+  [class]="containerClass()"
+  (keydown.escape)="handleEscape($event)"
+  (cancel)="handleEscape($event)"
+  (close)="handleNativeClose(dialog)"
+>
+  @if (showCloseButton()) {
+    <div class="flex justify-end mb-6">
+      <app-agridata-button
+        [ariaLabel]="'common.ariaLabel.close' | i18n"
+        [variant]="ButtonVariants.Icon"
+        [dataTestId]="dataTestId() ? dataTestId() + '-close' : undefined"
+        (handleClick)="close()"
+      >
+        <fa-icon [icon]="closeIcon" size="lg"></fa-icon>
+      </app-agridata-button>
     </div>
+  }
+  <!-- title + body scroll, close and footer stay; -m-1 p-1 keeps focus rings at its edges from being clipped -->
+  <div class="grow min-h-0 overflow-y-auto overflow-x-hidden -m-1 p-1" appScrollFade>
+    @if (title()) {
+      <h2 class="mb-6 wrap-break-word">{{ title() }}</h2>
+    }
+    <ng-content></ng-content>
   </div>
-}
+  <div
+    class="flex flex-col not-empty:mt-6 sm:flex-row sm:justify-between sm:has-[>:only-child]:justify-end gap-2"
+  >
+    <ng-content select="[footer]"></ng-content>
+  </div>
+</dialog>

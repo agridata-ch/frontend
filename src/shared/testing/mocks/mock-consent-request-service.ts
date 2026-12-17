@@ -106,6 +106,5 @@ export function createMockConsentRequestService(): MockConsentRequestService {
     fetchConsentRequestAggregation: vi.fn().mockResolvedValue(mockConsentRequestAggregations[0]),
     updateConsentRequestStatus: vi.fn().mockResolvedValue(undefined),
     updateConsentRequestStatuses: vi.fn().mockResolvedValue([]),
-    createConsentRequests: vi.fn().mockResolvedValue(undefined),
   } satisfies MockConsentRequestService;
 }

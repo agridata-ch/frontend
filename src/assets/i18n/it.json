@@ -509,7 +509,7 @@
             }
           },
           "burNotFound": "La BUR inserita non è stata trovata",
-          "resolvedUid": "IDI trovata per la BUR inserita: {{ uid }}"
+          "resolvedUid": "IDI trovata"
         },
         "addBurs": "Aggiungi sedi operative",
         "withdrawRequest": "Terminare la richiesta"
@@ -812,7 +812,8 @@
       "phone": "Telefono",
       "lastLogin": "Ultimo accesso",
       "actions": "Azioni",
-      "startImpersonationButton": "Avvia visualizzazione utente"
+      "startImpersonationButton": "Avvia visualizzazione utente",
+      "mobile": "Numero di cellulare"
     },
     "overlay": {
       "exit": "Chiudi vista",
@@ -905,6 +906,11 @@
     "alert": {
       "showLess": "Mostra meno",
       "showMore": "Mostra altro"
+    },
+    "languages": {
+      "de": "Tedesco",
+      "fr": "Francese",
+      "it": "Italiano"
     }
   },
   "footer": {
@@ -1655,6 +1661,16 @@
     },
     "copy": "Copia",
     "copied": "Copiato con successo negli appunti",
-    "copyFailed": "Copia fallita"
+    "copyFailed": "Copia fallita",
+    "copyText": {
+      "farmData": "Dati aziendali",
+      "companyData": "Dati dell'impresa",
+      "sites": "Stabilimenti e sedi",
+      "label": {
+        "uid": "IDI",
+        "bur": "BUR",
+        "ktIdB": "KT_ID_B"
+      }
+    }
   }
 }

@@ -30,14 +30,13 @@ import { ToastService, ToastType } from '@/shared/toast';
 import { AgridataInputComponent } from '@/shared/ui/agridata-input';
 import { BadgeSize } from '@/shared/ui/badge';
 import { ButtonComponent, ButtonVariants } from '@/shared/ui/button';
-import { ModalComponent } from '@/shared/ui/modal';
+import { ModalComponent, ModalSize } from '@/shared/ui/modal';
 import { ViewSectionDirective } from '@/shared/view-section';
 
 interface ProducerEntry {
   key: string;
   bur?: string;
   existing: boolean;
-  stateCode?: ConsentRequestStateEnum;
 }
 
 /**
@@ -47,10 +46,12 @@ interface ProducerEntry {
  * one selectable entry per still-missing producer, preselecting a searched BUR. When the data
  * request has no BUR products, or the UID has no BURs (shown as a hint in the BUR list), the entry
  * is the UID itself and is flagged if already added.
+ * The search field always stays editable; the found UID and its consent state are shown in a
+ * separate view item below it.
  * Submitting creates the consent requests for the selected producers, shows a toast and closes the
  * modal.
  *
- * CommentLastReviewed: 2026-11-11
+ * CommentLastReviewed: 2026-12-11
  */
 @Component({
   selector: 'app-data-request-add-producers',
@@ -76,6 +77,7 @@ export class DataRequestAddProducersComponent {
   // Constants
   protected readonly ButtonVariants = ButtonVariants;
   protected readonly BadgeSize = BadgeSize;
+  protected readonly ModalSize = ModalSize;
 
   // Input properties
   readonly dataRequest = input.required<DataRequestDto>();
@@ -114,8 +116,6 @@ export class DataRequestAddProducersComponent {
   );
   protected readonly isValidUid = computed(() => UID_REGEX.test(this.searchTerm()));
   protected readonly isValidBur = computed(() => BUR_REGEX.test(this.searchTerm()));
-  // Stay editable while the UID is flagged as already added, so the user can correct it.
-  protected readonly isUidViewMode = computed(() => this.entries().length > 0);
 
   // Only a complete, valid UID or BUR triggers the lookup; a BUR is resolved to its UID first.
   protected readonly lookupResource = resource({
@@ -149,6 +149,13 @@ export class DataRequestAddProducersComponent {
     this.lookupResource.value().burs.filter((bur): bur is BurDto & { bur: string } => !!bur.bur),
   );
 
+  // Withdrawn consent requests are ignored, so their producers can be added again.
+  private readonly activeConsents = computed(() =>
+    this.lookupResource
+      .value()
+      .existing.filter((consent) => consent.stateCode !== ConsentRequestStateEnum.Withdrawn),
+  );
+
   protected readonly hasNoBurs = computed(
     () => this.ready() && !!this.dataRequest().burPresent && this.burs().length === 0,
   );
@@ -161,21 +168,18 @@ export class DataRequestAddProducersComponent {
   protected readonly entries = computed<ProducerEntry[]>(() => {
     if (!this.ready()) return [];
 
-    const { uid, existing } = this.lookupResource.value();
+    const { uid } = this.lookupResource.value();
+    const consents = this.activeConsents();
 
     if (this.usesUidEntry()) {
-      return [{ key: uid, existing: existing.length > 0, stateCode: existing[0]?.stateCode }];
+      return [{ key: uid, existing: consents.length > 0 }];
     }
 
-    return this.burs().map((bur) => {
-      const consent = existing.find((entry) => entry.dataProducerBur === bur.bur);
-      return {
-        key: bur.bur,
-        bur: bur.bur,
-        existing: !!consent,
-        stateCode: consent?.stateCode,
-      };
-    });
+    return this.burs().map((bur) => ({
+      key: bur.bur,
+      bur: bur.bur,
+      existing: consents.some((consent) => consent.dataProducerBur === bur.bur),
+    }));
   });
 
   protected readonly selectableEntries = computed(() =>
@@ -213,9 +217,8 @@ export class DataRequestAddProducersComponent {
   protected readonly badgeState = computed<ConsentRequestAggregationStateEnum | undefined>(() => {
     if (!this.ready()) return undefined;
 
-    const states = this.lookupResource
-      .value()
-      .existing.map((consent) => consent.stateCode)
+    const states = this.activeConsents()
+      .map((consent) => consent.stateCode)
       .filter((state): state is ConsentRequestStateEnum => !!state);
     if (states.length === 0) return undefined;
 
@@ -268,7 +271,7 @@ export class DataRequestAddProducersComponent {
 
     this.isSubmitting.set(true);
     await this.dataRequestService
-      .createConsentRequestsForDataRequest(this.dataRequest().id, { uid, burs })
+      .openConsentRequestsForUid(this.dataRequest().id, uid, burs)
       .then(() => {
         this.toastService.show(
           this.i18nService.translate(`${prefix}.success.title`),

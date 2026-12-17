@@ -42,6 +42,7 @@ jobs:
     secrets: inherit
     with:
       account-id: 472294263228 # testing
+      environment: testing
       version: ${{needs.read-version.outputs.version}}
 
   set-cloudfront-origin-path-testing:
@@ -52,6 +53,7 @@ jobs:
     secrets: inherit
     with:
       account-id: 472294263228 # testing
+      environment: testing
       cloudfront-origin-path: ${{needs.read-version.outputs.version}}
 
   build-push-s3-integration:
@@ -62,6 +64,7 @@ jobs:
     secrets: inherit
     with:
       account-id: 863518438092 # integration
+      environment: integration
       version: ${{needs.read-version.outputs.version}}
 
   set-cloudfront-origin-path-integration:
@@ -72,6 +75,7 @@ jobs:
     secrets: inherit
     with:
       account-id: 863518438092 # integration
+      environment: integration
       cloudfront-origin-path: ${{needs.read-version.outputs.version}}
 
   merge-main-develop:

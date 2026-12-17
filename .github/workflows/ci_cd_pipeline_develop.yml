@@ -55,6 +55,7 @@ jobs:
     secrets: inherit
     with:
       account-id: 108782064107 # develop
+      environment: develop
       version: ${{needs.read-version.outputs.version}}
 
   set-cloudfront-origin-path:
@@ -65,4 +66,5 @@ jobs:
     secrets: inherit
     with:
       account-id: 108782064107 # develop
+      environment: develop
       cloudfront-origin-path: ${{needs.read-version.outputs.version}}

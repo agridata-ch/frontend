@@ -4,8 +4,9 @@
   [showCloseButton]="isSkippable()"
   [dataTestId]="'agb-modal'"
   (closed)="dismiss()"
+  *i18n="let t; prefix: 'agb.modal'"
 >
-  <div class="flex flex-col gap-6" *i18n="let t; prefix: 'agb.modal'">
+  <div class="flex flex-col gap-6">
     @if (isSkippable()) {
       <app-linked-text [parts]="deadlineInfoParts()" [href]="appBaseUrl" />
     } @else {
@@ -20,24 +21,24 @@
 
       <app-linked-text [parts]="agbParts()" [href]="contractAgbUrl()" />
     </div>
-    <div class="flex justify-end gap-2">
-      @if (isSkippable()) {
-        <app-agridata-button
-          [variant]="ButtonVariants.Secondary"
-          [additionalClass]="'mr-auto'"
-          [dataTestId]="'agb-modal-remind-later'"
-          (handleClick)="dismiss()"
-          >{{ t('remindLater') }}</app-agridata-button
-        >
-      }
-
-      <app-agridata-button
-        [variant]="ButtonVariants.Primary"
-        [disabled]="!consentChecked()"
-        [dataTestId]="'agb-modal-accept'"
-        (handleClick)="accept()"
-        >{{ t('accept') }}</app-agridata-button
-      >
-    </div>
   </div>
+  @if (isSkippable()) {
+    <app-agridata-button
+      footer
+      [variant]="ButtonVariants.Secondary"
+      [dataTestId]="'agb-modal-remind-later'"
+      (handleClick)="dismiss()"
+    >
+      {{ t('remindLater') }}
+    </app-agridata-button>
+  }
+  <app-agridata-button
+    footer
+    [variant]="ButtonVariants.Primary"
+    [disabled]="!consentChecked()"
+    [dataTestId]="'agb-modal-accept'"
+    (handleClick)="accept()"
+  >
+    {{ t('accept') }}
+  </app-agridata-button>
 </app-modal>

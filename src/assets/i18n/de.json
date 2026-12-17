@@ -509,7 +509,7 @@
             }
           },
           "burNotFound": "Die eingegebene BUR wurde nicht gefunden",
-          "resolvedUid": "Gefundene UID zur eingegebenen BUR: {{ uid }}"
+          "resolvedUid": "Gefundene UID"
         },
         "addBurs": "Betriebstätten hinzufügen",
         "withdrawRequest": "Anfrage beenden"
@@ -812,7 +812,8 @@
       "phone": "Telefon",
       "lastLogin": "Letzter Login",
       "actions": "Aktionen",
-      "startImpersonationButton": "Nutzeransicht starten"
+      "startImpersonationButton": "Nutzeransicht starten",
+      "mobile": "Mobilnummer"
     },
     "overlay": {
       "exit": "Ansicht schliessen",
@@ -905,6 +906,11 @@
     "alert": {
       "showLess": "Weniger anzeigen",
       "showMore": "Mehr anzeigen"
+    },
+    "languages": {
+      "de": "Deutsch",
+      "fr": "Französisch",
+      "it": "Italienisch"
     }
   },
   "footer": {
@@ -1655,6 +1661,16 @@
     },
     "copy": "Kopieren",
     "copied": "Erfolgreich in Zwischenablage kopiert",
-    "copyFailed": "Kopieren fehlgeschlagen"
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "copyText": {
+      "farmData": "Betriebsdaten",
+      "companyData": "Unternehmensdaten",
+      "sites": "Betriebsstätten & Standorte",
+      "label": {
+        "uid": "UID",
+        "bur": "BUR",
+        "ktIdB": "KT_ID_B"
+      }
+    }
   }
 }

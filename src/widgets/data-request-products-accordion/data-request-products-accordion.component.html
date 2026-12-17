@@ -29,6 +29,7 @@
     [open]="!!selectedProductId()"
     [title]="detailTitle()"
     dataTestId="data-product-detail-modal"
+    [size]="ModalSize.View"
     (closed)="selectedProductId.set(undefined)"
   >
     <app-data-product-detail

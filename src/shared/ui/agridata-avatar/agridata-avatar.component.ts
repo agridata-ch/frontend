@@ -25,18 +25,16 @@ export class AgridataAvatarComponent {
 
   readonly initialsEffect = effect(() => {
     const name = this.name();
-    if (name) {
-      this.initials.set(
-        name
-          .split(' ')
-          .filter(Boolean)
-          .slice(0, 2)
-          .map((namePart: string) => namePart.charAt(0).toUpperCase())
-          .join(''),
-      );
-    } else {
-      this.initials.set('');
-    }
+    this.initials.set(
+      name
+        ? name
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((namePart: string) => namePart.charAt(0).toUpperCase())
+            .join('')
+        : '',
+    );
   });
   protected readonly AvatarSkin = AvatarSkin;
 

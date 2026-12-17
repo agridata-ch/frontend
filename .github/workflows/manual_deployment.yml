@@ -47,6 +47,7 @@ jobs:
     secrets: inherit
     with:
       account-id: ${{ needs.resolve-inputs.outputs.account_id }}
+      environment: ${{ inputs.environment }}
       version: ${{ inputs.version }}
 
   set-cloudfront-origin-path:
@@ -56,4 +57,5 @@ jobs:
     secrets: inherit
     with:
       account-id: ${{ needs.resolve-inputs.outputs.account_id }}
+      environment: ${{ inputs.environment }}
       cloudfront-origin-path: ${{ inputs.version }}

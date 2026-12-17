@@ -30,6 +30,24 @@ describe('AgridataWysiwygComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('accessibility', () => {
+    it('should name the multi-line textbox through the given label id', () => {
+      const labelledFixture = TestBed.createComponent(AgridataWysiwygComponent);
+      labelledFixture.componentRef.setInput('control', new FormControl(''));
+      labelledFixture.componentRef.setInput('labelledBy', 'field-label');
+      labelledFixture.detectChanges();
+
+      const textbox: HTMLElement = labelledFixture.nativeElement.querySelector('[role="textbox"]');
+      expect(textbox.getAttribute('aria-labelledby')).toBe('field-label');
+      expect(textbox.getAttribute('aria-multiline')).toBe('true');
+    });
+
+    it('should not reference a label when none is given', () => {
+      const textbox: HTMLElement = fixture.nativeElement.querySelector('[role="textbox"]');
+      expect(textbox.hasAttribute('aria-labelledby')).toBe(false);
+    });
+  });
+
   describe('value sync', () => {
     it('should write the editor content back to the control on change', () => {
       component['editor']?.commands.setContent('<p>hello world</p>');

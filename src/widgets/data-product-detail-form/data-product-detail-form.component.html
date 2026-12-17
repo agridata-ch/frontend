@@ -104,20 +104,21 @@
     [dataTestId]="'publish-data-product-modal'"
     (closed)="cancelPublish()"
   >
-    <div class="flex flex-col gap-4">
-      <span class="whitespace-pre-line" [i18nFormat]="t('publishConfirmation.description')"></span>
-      <div class="flex justify-between gap-2">
-        <app-agridata-button [variant]="ButtonVariants.Secondary" (handleClick)="cancelPublish()">
-          {{ t('publishConfirmation.cancel') }}
-        </app-agridata-button>
-        <app-agridata-button
-          [variant]="ButtonVariants.Primary"
-          [loading]="isSaving()"
-          (handleClick)="confirmPublish()"
-        >
-          {{ t('publishConfirmation.publish') }}
-        </app-agridata-button>
-      </div>
-    </div>
+    <span class="whitespace-pre-line" [i18nFormat]="t('publishConfirmation.description')"></span>
+    <app-agridata-button
+      footer
+      [variant]="ButtonVariants.Secondary"
+      (handleClick)="cancelPublish()"
+    >
+      {{ t('publishConfirmation.cancel') }}
+    </app-agridata-button>
+    <app-agridata-button
+      footer
+      [variant]="ButtonVariants.Primary"
+      [loading]="isSaving()"
+      (handleClick)="confirmPublish()"
+    >
+      {{ t('publishConfirmation.publish') }}
+    </app-agridata-button>
   </app-modal>
 </ng-container>

@@ -509,7 +509,7 @@
             }
           },
           "burNotFound": "Le BUR saisi n'a pas été trouvé",
-          "resolvedUid": "IDE trouvée pour le BUR saisi : {{ uid }}"
+          "resolvedUid": "IDE trouvée"
         },
         "addBurs": "Ajouter des sites d'exploitation",
         "withdrawRequest": "Terminer la requête"
@@ -812,7 +812,8 @@
       "phone": "Téléphone",
       "lastLogin": "Dernière connexion",
       "actions": "Actions",
-      "startImpersonationButton": "Lancer la vue utilisateur"
+      "startImpersonationButton": "Lancer la vue utilisateur",
+      "mobile": "Numéro de mobile"
     },
     "overlay": {
       "exit": "Fermer la vue",
@@ -905,6 +906,11 @@
     "alert": {
       "showLess": "Afficher moins",
       "showMore": "Afficher plus"
+    },
+    "languages": {
+      "de": "Allemand",
+      "fr": "Français",
+      "it": "Italien"
     }
   },
   "footer": {
@@ -1655,6 +1661,16 @@
     },
     "copy": "Copier",
     "copied": "Copié avec succès dans le presse-papiers",
-    "copyFailed": "Échec de la copie"
+    "copyFailed": "Échec de la copie",
+    "copyText": {
+      "farmData": "Données d'exploitation",
+      "companyData": "Données de l'entreprise",
+      "sites": "Établissements et sites",
+      "label": {
+        "uid": "IDE",
+        "bur": "BUR",
+        "ktIdB": "KT_ID_B"
+      }
+    }
   }
 }

@@ -1,11 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import {
-  ConsentRequestAggregationsService,
-  ConsentRequestStateEnum,
-  CreateConsentRequestDto,
-} from '@/entities/openapi';
+import { ConsentRequestAggregationsService, ConsentRequestStateEnum } from '@/entities/openapi';
 import { ConsentRequestsService } from '@/entities/openapi/api/consentRequests.service';
 
 /**
@@ -13,16 +9,12 @@ import { ConsentRequestsService } from '@/entities/openapi/api/consentRequests.s
  * update consent requests, while integrating with the application state to scope operations to the
  * currently active UID.
  *
- * CommentLastReviewed: 2026-08-07
+ * CommentLastReviewed: 2026-12-14
  */
 @Service()
 export class ConsentRequestService {
   private readonly apiService = inject(ConsentRequestsService);
   private readonly consentRequestAggregationService = inject(ConsentRequestAggregationsService);
-
-  createConsentRequests(createConsentRequestDto: Array<CreateConsentRequestDto>) {
-    return this.apiService.createConsentRequests(createConsentRequestDto);
-  }
 
   fetchConsentRequestAggregation(id: string, uid: string) {
     return firstValueFrom(

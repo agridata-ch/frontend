@@ -50,11 +50,7 @@ export class FooterWidgetComponent {
     this.clickCount.set(newCount);
 
     this.clickTimeout = globalThis.setTimeout(() => {
-      if (newCount === 7) {
-        this.hideCopyright.set(true);
-      } else {
-        this.hideCopyright.set(false);
-      }
+      this.hideCopyright.set(newCount === 7);
       this.clickCount.set(0);
     }, 500);
   }

@@ -72,10 +72,8 @@ export class UserService {
     );
   }
 
-  getFarmOverview(uid: string, actingRole?: ActingRole): Promise<FarmOverviewDto> {
-    return firstValueFrom(
-      this.apiService.getFarmOverview(uid, isUidActingRole(actingRole) ? actingRole : undefined),
-    );
+  getFarmOverview(uid: string): Promise<FarmOverviewDto> {
+    return firstValueFrom(this.apiService.getFarmOverview(uid));
   }
 
   getProducers = (queryDto: ResourceQueryDto): Promise<PageResponseDto<UserInfoDto>> => {

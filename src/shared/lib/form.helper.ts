@@ -409,6 +409,12 @@ export function getFormArray(form: FormGroup, key: string) {
   return form.get(key) as FormArrayWithMessages;
 }
 
+export function getFormGroup(form: FormGroup, key: string): FormGroup {
+  const group = form.get(key);
+  if (!(group instanceof FormGroup)) throw new Error(`No form group at "${key}"`);
+  return group;
+}
+
 export function getFormControlWithMessages(form: FormGroup, key: string): FormControlWithMessages {
   return form.get(key) as FormControlWithMessages;
 }

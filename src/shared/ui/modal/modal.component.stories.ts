@@ -4,6 +4,7 @@ import { moduleMetadata, Meta, StoryObj, componentWrapperDecorator } from '@stor
 import { ButtonComponent, ButtonVariants } from '@/shared/ui/button';
 
 import { ModalComponent } from './modal.component';
+import { ModalSize } from './modal.model';
 
 type Story = StoryObj<ModalComponent>;
 
@@ -14,7 +15,7 @@ const withTrigger = (bodyTemplate: string, args: Story['args'] = {}): Story => (
       props: { ...storyArgs, open, ButtonVariants, toggle: () => open.set(true) },
       template: `
         <app-agridata-button [variant]="ButtonVariants.Primary" ariaLabel="Open modal" (handleClick)="toggle()">Open modal</app-agridata-button>
-        <app-modal [title]="title" [(open)]="open" [showCloseButton]="showCloseButton">
+        <app-modal [title]="title" [(open)]="open" [showCloseButton]="showCloseButton" [size]="size">
           ${bodyTemplate}
         </app-modal>
       `,
@@ -35,7 +36,11 @@ const meta: Meta<ModalComponent> = {
   ],
   args: {
     showCloseButton: true,
+    size: ModalSize.Action,
     title: 'Modal Title',
+  },
+  argTypes: {
+    size: { control: 'radio', options: Object.values(ModalSize) },
   },
 };
 
@@ -47,10 +52,13 @@ export const Default: Story = withTrigger(
 
 export const WithActions: Story = withTrigger(
   `<p>Are you sure you want to continue?</p>
-   <div class="flex gap-2 mt-4">
-     <app-agridata-button [variant]="ButtonVariants.Primary" ariaLabel="Confirm">Confirm</app-agridata-button>
-     <app-agridata-button [variant]="ButtonVariants.Secondary" ariaLabel="Cancel">Cancel</app-agridata-button>
-   </div>`,
+   <app-agridata-button footer [variant]="ButtonVariants.Secondary" ariaLabel="Cancel">Cancel</app-agridata-button>
+   <app-agridata-button footer [variant]="ButtonVariants.Primary" ariaLabel="Confirm">Confirm</app-agridata-button>`,
+);
+
+export const ViewSize: Story = withTrigger(
+  '<p>A wider modal for read-heavy content like a data product detail.</p>',
+  { size: ModalSize.View },
 );
 
 export const WithoutCloseButton: Story = withTrigger(
