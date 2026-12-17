@@ -1,3 +1,9 @@
+## [1.27.0-rc.14](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.13...v1.27.0-rc.14) (2026-12-17)
+
+### Features
+
+- **my-farm:** enhance impersonation handling for user roles ([b862b93](https://github.com/agridata-ch/frontend/commit/b862b93602724e249a5cf0c4732037aba4f296b5)), references [DIGIB2-1996](https://github.com/agridata-ch/frontend/issues/-1996)
+
 ## [1.27.0-rc.13](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.12...v1.27.0-rc.13) (2026-12-16)
 
 ### Features
