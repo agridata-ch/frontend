@@ -1,3 +1,25 @@
+## [1.27.0](https://github.com/agridata-ch/frontend/compare/v1.26.0...v1.27.0) (2026-12-17)
+
+### Features
+
+- **agb-form:** add language tabs for agb-text ([67a5498](https://github.com/agridata-ch/frontend/commit/67a5498e1ea4273aad568d8b0d1343ade62cb64f)), references [DIGIB2-1892](https://github.com/agridata-ch/frontend/issues/-1892)
+- **agb-form:** prefill last published agb content ([ec59463](https://github.com/agridata-ch/frontend/commit/ec59463614abfbbcec55e5bcfa8e1fb6583970e0)), references [DIGIB2-1891](https://github.com/agridata-ch/frontend/issues/-1891)
+- **cicd:** security hardening ([9ba9024](https://github.com/agridata-ch/frontend/commit/9ba90248ccb7f5e44ce4dc0be481949e42ec60b7))
+- **data-request:** optimize add producer ([84691f8](https://github.com/agridata-ch/frontend/commit/84691f875b6f98af22537a22629ed027c0166cb6)), references [DIGIB2-1893](https://github.com/agridata-ch/frontend/issues/-1893)
+- **data-request:** withrawn producer can be added again ([1951615](https://github.com/agridata-ch/frontend/commit/195161565cafa1dadd0e736c9e31418c5f5e1f9f)), references [DIGIB2-1918](https://github.com/agridata-ch/frontend/issues/-1918)
+- **deps:** dependency update ([f030a74](https://github.com/agridata-ch/frontend/commit/f030a744f160fb589d5c66adc31e0dc752f52e6c)), references [DIGIB2-1935](https://github.com/agridata-ch/frontend/issues/-1935)
+- **modal:** change modal sizes and layout ([627e9bb](https://github.com/agridata-ch/frontend/commit/627e9bbceae9d250c29df53b4f02126a2c27ab94)), references [DIGIB2-1832](https://github.com/agridata-ch/frontend/issues/-1832)
+- **my-farm:** enhance impersonation handling for user roles ([b862b93](https://github.com/agridata-ch/frontend/commit/b862b93602724e249a5cf0c4732037aba4f296b5)), references [DIGIB2-1996](https://github.com/agridata-ch/frontend/issues/-1996)
+- **my-farm:** support impersonation for my-farm ([1a636b4](https://github.com/agridata-ch/frontend/commit/1a636b44b91f43a8dd7291ccf42b555fe9f2d4e8)), references [DIGIB2-1996](https://github.com/agridata-ch/frontend/issues/-1996)
+- **my-farm:** update format of copy all ([d147c3c](https://github.com/agridata-ch/frontend/commit/d147c3c5ca39f030a94241e74ba84b06ca092164)), references [DIGIB2-1826](https://github.com/agridata-ch/frontend/issues/-1826)
+- **my-farm:** update format of copy all ([66888c3](https://github.com/agridata-ch/frontend/commit/66888c3c016e9120edfd8792b50aad73de3656a3)), references [DIGIB2-1826](https://github.com/agridata-ch/frontend/issues/-1826)
+- **support-page:** add mobile number column ([af791f9](https://github.com/agridata-ch/frontend/commit/af791f982adac0a72afbcbfca64c2c61eae543d4)), references [DIGIB2-1470](https://github.com/agridata-ch/frontend/issues/-1470)
+- **ui-improvements:** improve ui ([707fc77](https://github.com/agridata-ch/frontend/commit/707fc77f67175ad9d28c3dfc69aa51369a79097e))
+
+### Bug Fixes
+
+- **agb-page:** wrap text so it can break ([e3394b1](https://github.com/agridata-ch/frontend/commit/e3394b18b3608838809875e83a06c94cce8390ff)), references [DIGIB2-1992](https://github.com/agridata-ch/frontend/issues/-1992)
+
 ## [1.27.0-rc.14](https://github.com/agridata-ch/frontend/compare/v1.27.0-rc.13...v1.27.0-rc.14) (2026-12-17)
 
 ### Features
