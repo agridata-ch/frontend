@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import {
   Component,
   computed,
@@ -34,7 +35,7 @@ import {
   createResourceErrorHandlerEffect,
   createResourceValueComputed,
 } from '@/shared/lib/api.helper';
-import { getRedirectUri } from '@/shared/lib/redirect-uri.helper';
+import { getRedirectUriFromState } from '@/shared/lib/redirect-uri.helper';
 import { ScrollFadeDirective } from '@/shared/scroll-fade';
 import { SidepanelComponent } from '@/shared/sidepanel';
 import { ToastService } from '@/shared/toast';
@@ -56,7 +57,7 @@ type DecisionTarget = { id: string; previousState?: ConsentRequestStateEnum };
  * a button to return without (re)deciding, e.g. for public-sector or already decided requests. If
  * the request fails to load, an unverified return is offered instead.
  *
- * CommentLastReviewed: 2026-11-25
+ * CommentLastReviewed: 2026-12-17
  */
 @Component({
   selector: 'app-consent-request-details',
@@ -90,6 +91,7 @@ export class ConsentRequestDetailsComponent {
   private readonly document = inject(DOCUMENT);
   private readonly errorService = inject(ErrorHandlerService);
   private readonly i18nService = inject(I18nService);
+  private readonly location = inject(Location);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
@@ -153,7 +155,9 @@ export class ConsentRequestDetailsComponent {
   // Without a loaded request the redirect_uri can't be checked against its regex, so offer only an
   // explicit, unverified return.
   protected readonly unverifiedRedirectUrl = computed(() =>
-    this.consentRequestResource.error() ? getRedirectUri(this.activeRoute.snapshot) : undefined,
+    this.consentRequestResource.error()
+      ? getRedirectUriFromState(this.location.getState())
+      : undefined,
   );
 
   // Effects
@@ -169,7 +173,7 @@ export class ConsentRequestDetailsComponent {
   });
   private readonly checkForRedirectEffect = effect(() => {
     const request = this.request();
-    const redirectUri = getRedirectUri(this.activeRoute.snapshot);
+    const redirectUri = getRedirectUriFromState(this.location.getState());
     if (redirectUri) {
       this.redirectUrl.set(redirectUri);
       const redirectUrlPattern = request?.dataRequest?.validRedirectUriRegex;

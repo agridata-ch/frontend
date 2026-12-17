@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  CanActivate,
+  NavigationBehaviorOptions,
+  RedirectCommand,
+  Router,
+} from '@angular/router';
 
 import { DataRequestService } from '@/entities/api';
 import { AgridataStateService } from '@/entities/api/agridata-state.service';
@@ -9,7 +15,7 @@ import { ROUTE_PATHS } from '@/shared/constants/constants';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { ExternalServiceHttpError } from '@/shared/error/external-service-http-error';
 import { AuthService } from '@/shared/lib/auth';
-import { getRedirectUri, REDIRECT_URI_QUERY_PARAM } from '@/shared/lib/redirect-uri.helper';
+import { getRedirectUri, REDIRECT_URI_STATE_KEY } from '@/shared/lib/redirect-uri.helper';
 
 export enum InvitationErrorKey {
   InvalidLink = 'invalidLink',
@@ -27,9 +33,10 @@ export enum InvitationErrorKey {
  * authorized uids for the current user. It then opens (creates or reopens) the consent requests
  * of the given uid, or of all user uids, for the specified data request and navigates to the consent request detail page for the active uid.
  * Every failure leads to the error page with a specific message; a given redirect_uri is passed
- * along so the producer can return to the consumer's application from there.
+ * along as navigation state (not as query param), so only pages reached through this guard offer
+ * a return to the consumer's application.
  *
- * CommentLastReviewed: 2026-12-14
+ * CommentLastReviewed: 2026-12-17
  */
 @Service()
 export class CreateConsentRequestGuard implements CanActivate {
@@ -40,17 +47,17 @@ export class CreateConsentRequestGuard implements CanActivate {
   private readonly errorService = inject(ErrorHandlerService);
   private readonly router = inject(Router);
 
-  async canActivate(route: ActivatedRouteSnapshot): Promise<UrlTree | boolean> {
+  async canActivate(route: ActivatedRouteSnapshot): Promise<RedirectCommand> {
     const { dataRequestId, redirectUrl, uid } = this.extractRouteParameters(route);
-    const queryParams: Record<string, string> = redirectUrl
-      ? { [REDIRECT_URI_QUERY_PARAM]: redirectUrl }
+    const navigation: NavigationBehaviorOptions = redirectUrl
+      ? { state: { [REDIRECT_URI_STATE_KEY]: redirectUrl } }
       : {};
 
     if (!dataRequestId) {
       return this.fail(
         new Error('No dataRequestId provided in route parameters.'),
         InvitationErrorKey.InvalidLink,
-        queryParams,
+        navigation,
       );
     }
 
@@ -58,11 +65,7 @@ export class CreateConsentRequestGuard implements CanActivate {
       const uidDtos = await this.authService.initializeAuthorizedUids();
 
       if (!uidDtos || uidDtos.length === 0) {
-        return this.fail(
-          new Error('user has no uids'),
-          InvitationErrorKey.NoCompanies,
-          queryParams,
-        );
+        return this.fail(new Error('user has no uids'), InvitationErrorKey.NoCompanies, navigation);
       }
 
       if (uid) {
@@ -70,7 +73,7 @@ export class CreateConsentRequestGuard implements CanActivate {
           return this.fail(
             new Error(`Provided uid is not authorized: ${uid}`),
             InvitationErrorKey.UidNotAuthorized,
-            queryParams,
+            navigation,
           );
         }
         this.agridataStateService.setActiveUid(uid);
@@ -85,13 +88,16 @@ export class CreateConsentRequestGuard implements CanActivate {
         ? this.fail(
             new Error(`No consent requests opened for dataRequestId: ${dataRequestId}`),
             InvitationErrorKey.TechnicalError,
-            queryParams,
+            navigation,
           )
-        : this.navigateToConsentRequest(consentRequests, dataRequestId, queryParams);
+        : this.navigateToConsentRequest(consentRequests, dataRequestId, navigation);
     } catch (error) {
       return error instanceof ExternalServiceHttpError
-        ? this.router.createUrlTree([ROUTE_PATHS.EXTERNAL_SERVICE_ERROR], { queryParams })
-        : this.fail(this.toError(error), this.errorKey(error, uid), queryParams);
+        ? new RedirectCommand(
+            this.router.createUrlTree([ROUTE_PATHS.EXTERNAL_SERVICE_ERROR]),
+            navigation,
+          )
+        : this.fail(this.toError(error), this.errorKey(error, uid), navigation);
     }
   }
 
@@ -124,14 +130,14 @@ export class CreateConsentRequestGuard implements CanActivate {
   private fail(
     error: Error | HttpErrorResponse,
     key: InvitationErrorKey,
-    queryParams: Record<string, string>,
-  ): UrlTree {
+    navigation: NavigationBehaviorOptions,
+  ): RedirectCommand {
     this.errorService.handleError(
       error,
       { i18n: `errors.invitation.${key}.message` },
       { i18n: `errors.invitation.${key}.title` },
     );
-    return this.router.createUrlTree([ROUTE_PATHS.ERROR], { queryParams });
+    return new RedirectCommand(this.router.createUrlTree([ROUTE_PATHS.ERROR]), navigation);
   }
 
   private isValidUid(uid: string, uidDtos: UidDto[]): boolean {
@@ -141,8 +147,8 @@ export class CreateConsentRequestGuard implements CanActivate {
   private navigateToConsentRequest(
     consentRequests: ConsentRequestOpenedDto[],
     dataRequestId: string,
-    queryParams: Record<string, string>,
-  ): UrlTree {
+    navigation: NavigationBehaviorOptions,
+  ): RedirectCommand {
     let activeUid = this.agridataStateService.activeUid();
 
     if (!activeUid && consentRequests.length > 0) {
@@ -150,9 +156,13 @@ export class CreateConsentRequestGuard implements CanActivate {
       this.agridataStateService.setActiveUid(activeUid);
     }
 
-    return this.router.createUrlTree(
-      [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, activeUid, dataRequestId],
-      { queryParams },
+    return new RedirectCommand(
+      this.router.createUrlTree([
+        ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH,
+        activeUid,
+        dataRequestId,
+      ]),
+      navigation,
     );
   }
 
