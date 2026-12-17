@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
+import { AgridataStateService } from '@/entities/api/agridata-state.service';
 import { DataProductDocumentService } from '@/entities/api/data-product-document.service';
 import { DataProductService } from '@/entities/api/data-product.service';
 import { MasterDataService } from '@/entities/api/master-data.service';
@@ -13,6 +14,7 @@ import {
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { I18nService } from '@/shared/i18n';
 import {
+  createMockAgridataStateService,
   createMockDataProductDocumentService,
   createMockDataProductService,
   createMockErrorHandlerService,
@@ -103,6 +105,7 @@ describe('DataCatalogBlockComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DataCatalogBlockComponent],
       providers: [
+        { provide: AgridataStateService, useValue: createMockAgridataStateService() },
         { provide: DataProductService, useValue: dataProductService },
         { provide: DataProductDocumentService, useValue: createMockDataProductDocumentService() },
         { provide: ErrorHandlerService, useValue: errorService },
