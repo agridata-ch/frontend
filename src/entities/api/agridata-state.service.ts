@@ -194,10 +194,8 @@ export class AgridataStateService {
       route.startsWith(`/${ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH}`) ||
       route.startsWith(`/${ROUTE_PATHS.MY_FARM_PATH}`)
     ) {
-      if (!this.isImpersonating()) {
-        if (this.authService.isProducer()) return 'PRODUCER';
-        if (this.authService.isAdmin()) return 'ADMIN';
-      }
+      if (this.authService.isProducer()) return 'PRODUCER';
+      if (this.authService.isAdmin()) return 'ADMIN';
       return this.authService.isSupporter() ? 'SUPPORT' : undefined;
     }
     if (!route.startsWith(`/${ROUTE_PATHS.DATA_PRODUCTS_PATH}`)) return undefined;

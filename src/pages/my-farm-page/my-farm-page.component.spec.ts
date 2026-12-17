@@ -45,7 +45,6 @@ describe('MyFarmPage', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     stateService = createMockAgridataStateService();
     stateService.__testSignals.activeUid.set(company.uid);
-    stateService.__testSignals.actingRole.set('PRODUCER');
     userService = createMockUserService();
 
     await TestBed.configureTestingModule({
@@ -61,10 +60,10 @@ describe('MyFarmPage', () => {
   });
 
   describe('loading', () => {
-    it('fetches the overview for the active uid and acting role', async () => {
+    it('fetches the overview for the active uid', async () => {
       await render({ company, farms: [] });
 
-      expect(userService.getFarmOverview).toHaveBeenCalledWith(company.uid, 'PRODUCER');
+      expect(userService.getFarmOverview).toHaveBeenCalledWith(company.uid);
     });
 
     it('does not fetch while the uid is missing', async () => {
