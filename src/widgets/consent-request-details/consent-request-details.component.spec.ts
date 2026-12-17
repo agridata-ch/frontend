@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentRef } from '@angular/core';
@@ -17,6 +18,7 @@ import {
 import { REDIRECT_TIMEOUT } from '@/shared/consent-request';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { AnalyticsService } from '@/shared/lib/analytics.service';
+import { REDIRECT_URI_STATE_KEY } from '@/shared/lib/redirect-uri.helper';
 import { SidepanelComponent } from '@/shared/sidepanel';
 import {
   createMockActivatedRoute,
@@ -53,6 +55,7 @@ describe('ConsentRequestDetailsComponent', () => {
   let activeRoute: MockActivatedRoute;
   let mockLocation: MockLocation;
   let masterDataService: MockMasterDataService;
+  let routerLocation: { getState: Mock };
   beforeEach(async () => {
     toastService = { show: vi.fn() };
     agridataStateService = createMockAgridataStateService();
@@ -62,6 +65,7 @@ describe('ConsentRequestDetailsComponent', () => {
     errorService = createMockErrorHandlerService();
     activeRoute = createMockActivatedRoute();
     masterDataService = createMockMasterDataService();
+    routerLocation = { getState: vi.fn().mockReturnValue(null) };
     mockRouter = {
       navigate: vi.fn().mockResolvedValue(true),
     } as unknown as Mocked<Router>;
@@ -88,6 +92,7 @@ describe('ConsentRequestDetailsComponent', () => {
         { provide: ErrorHandlerService, useValue: errorService },
         { provide: ActivatedRoute, useValue: activeRoute },
         { provide: Router, useValue: mockRouter },
+        { provide: Location, useValue: routerLocation },
         mockDocument.provider,
       ],
     }).compileComponents();
@@ -301,7 +306,7 @@ describe('ConsentRequestDetailsComponent', () => {
   describe('checkForRedirect', () => {
     it('should set shouldRedirect to true when redirectUrl matches the regex pattern', async () => {
       const testRedirectUrl = 'https://valid-external-redirect.com';
-      activeRoute.snapshot.queryParamMap.get = vi.fn().mockReturnValue(testRedirectUrl);
+      routerLocation.getState.mockReturnValue({ [REDIRECT_URI_STATE_KEY]: testRedirectUrl });
       fixture.detectChanges();
 
       const mockRequest = {
@@ -323,7 +328,7 @@ describe('ConsentRequestDetailsComponent', () => {
 
     it('should reset redirect when redirectUrlPattern is missing', async () => {
       const testRedirectUrl = 'https://valid-external-redirect.com';
-      activeRoute.snapshot.queryParamMap.get = vi.fn().mockReturnValue(testRedirectUrl);
+      routerLocation.getState.mockReturnValue({ [REDIRECT_URI_STATE_KEY]: testRedirectUrl });
       fixture.detectChanges();
 
       component['shouldRedirect'].set(true);
@@ -346,7 +351,7 @@ describe('ConsentRequestDetailsComponent', () => {
 
     it('should reset redirect when regex does not match', async () => {
       const testRedirectUrl = 'https://invalid-domain.com';
-      activeRoute.snapshot.queryParamMap.get = vi.fn().mockReturnValue(testRedirectUrl);
+      routerLocation.getState.mockReturnValue({ [REDIRECT_URI_STATE_KEY]: testRedirectUrl });
       fixture.detectChanges();
 
       component['shouldRedirect'].set(true);
@@ -370,7 +375,7 @@ describe('ConsentRequestDetailsComponent', () => {
 
     it('should handle invalid regex pattern and reset redirect', async () => {
       const testRedirectUrl = 'https://valid-external-redirect.com';
-      activeRoute.snapshot.queryParamMap.get = vi.fn().mockReturnValue(testRedirectUrl);
+      routerLocation.getState.mockReturnValue({ [REDIRECT_URI_STATE_KEY]: testRedirectUrl });
       fixture.detectChanges();
 
       component['shouldRedirect'].set(true);
@@ -410,7 +415,9 @@ describe('ConsentRequestDetailsComponent', () => {
     });
 
     it('should offer an unverified return when the request fails to load', async () => {
-      activeRoute.snapshot.queryParamMap.get = vi.fn().mockReturnValue('https://example.ch/back');
+      routerLocation.getState.mockReturnValue({
+        [REDIRECT_URI_STATE_KEY]: 'https://example.ch/back',
+      });
       consentRequestService.fetchConsentRequestAggregation.mockRejectedValueOnce(new Error('boom'));
       componentRef.setInput('aggregationId', '1');
       fixture.detectChanges();
@@ -421,6 +428,17 @@ describe('ConsentRequestDetailsComponent', () => {
 
       expect(returnToApp.componentInstance.url()).toBe('https://example.ch/back');
       expect(returnToApp.componentInstance.verified()).toBe(false);
+    });
+
+    it('should not offer a return for a redirect_uri query param without guard state', async () => {
+      activeRoute.snapshot.queryParamMap.get = vi.fn().mockReturnValue('https://example.ch/back');
+      consentRequestService.fetchConsentRequestAggregation.mockRejectedValueOnce(new Error('boom'));
+      componentRef.setInput('aggregationId', '1');
+      fixture.detectChanges();
+      await fixture.whenStable().catch(() => undefined);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.directive(ReturnToAppComponent))).toBeNull();
     });
 
     it('should not offer a return when the redirect is not verified', () => {
