@@ -3,9 +3,12 @@ import { DefaultTranspiler } from '@jsverse/transloco';
 
 /**
  * Extends DefaultTranspiler to preserve unresolved {{placeholders}} instead
- * of replacing them with an empty string.
+ * of replacing them with an empty string (e.g. the literal `{{bur}}` in REST
+ * template help texts). Replaces in a single pass over the original template,
+ * so inserted param values are never scanned again, and only resolves own
+ * properties of params and translation.
  *
- * CommentLastReviewed: 2026-06-16
+ * CommentLastReviewed: 2026-12-17
  */
 @Injectable()
 export class SkipMissingParamTranspiler extends DefaultTranspiler {
@@ -15,28 +18,15 @@ export class SkipMissingParamTranspiler extends DefaultTranspiler {
       return super.transpile(opts);
     }
 
-    const matcher = this.interpolationMatcher;
-    let parsedValue = value;
-    let paramMatch: RegExpExecArray | null;
-
-    while ((paramMatch = matcher.exec(parsedValue)) !== null) {
-      const [fullMatch, paramValue] = paramMatch;
-      const paramKey = paramValue.trim();
-
-      if (paramKey in params) {
-        parsedValue = parsedValue.replace(fullMatch, () => String(params[paramKey]));
-        matcher.lastIndex = 0;
-      } else if (paramKey in translation) {
-        parsedValue = parsedValue.replace(
-          fullMatch,
-          () =>
-            this.transpile({ params, translation, key, value: translation[paramKey] }) as string,
-        );
-        matcher.lastIndex = 0;
+    return value.replace(this.interpolationMatcher, (fullMatch, rawKey: string) => {
+      const paramKey = rawKey.trim();
+      if (Object.hasOwn(params, paramKey)) {
+        return String(params[paramKey]);
       }
-      // Param not found: leave placeholder as-is, regex advances naturally
-    }
-
-    return parsedValue;
+      if (Object.hasOwn(translation, paramKey)) {
+        return String(this.transpile({ params, translation, key, value: translation[paramKey] }));
+      }
+      return fullMatch;
+    });
   }
 }
