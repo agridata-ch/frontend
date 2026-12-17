@@ -81,29 +81,6 @@ describe('AgridataStateService', () => {
     expect(TestBed.inject(AgridataStateService).actingRole()).toBe('PRODUCER');
   });
 
-  it('resolves the support acting role on the my farm page while impersonating', () => {
-    const route = `/${ROUTE_PATHS.MY_FARM_PATH}`;
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        AgridataStateService,
-        {
-          provide: Router,
-          useValue: { url: route, events: of(new NavigationEnd(1, route, route)) },
-        },
-        { provide: UserService, useValue: userService },
-        { provide: AuthService, useValue: authService },
-        { provide: BackendInfoService, useValue: backendVersionService },
-      ],
-    });
-    authService.__testSignals.isProducer.set(true);
-    authService.__testSignals.isSupporter.set(true);
-    sessionStorage.setItem(AGATE_LOGIN_ID_IMPERSONATION_HEADER, 'fakeAgateLoginId');
-
-    expect(TestBed.inject(AgridataStateService).actingRole()).toBe('SUPPORT');
-    sessionStorage.removeItem(AGATE_LOGIN_ID_IMPERSONATION_HEADER);
-  });
-
   it('setActiveUid updates preferences and calls userService.updateUserPreferences', async () => {
     userService.updateUserPreferences = vi.fn().mockReturnValue(Promise.resolve());
 

@@ -96,11 +96,9 @@ export class MyFarmPage {
   private readonly farmOverviewResource = resource({
     params: () => {
       const uid = this.agridataStateService.activeUid();
-      return uid && !this.agridataStateService.uidMissing()
-        ? { uid, actingRole: this.agridataStateService.actingRole() }
-        : undefined;
+      return uid && !this.agridataStateService.uidMissing() ? uid : undefined;
     },
-    loader: ({ params }) => this.userService.getFarmOverview(params.uid, params.actingRole),
+    loader: ({ params: uid }) => this.userService.getFarmOverview(uid),
   });
 
   // Computed Signals
