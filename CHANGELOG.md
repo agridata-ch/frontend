@@ -1,3 +1,9 @@
+## [1.28.0-rc.1](https://github.com/agridata-ch/frontend/compare/v1.27.0...v1.28.0-rc.1) (2026-12-18)
+
+### Features
+
+- **deps:** update sonarsource/sonarqube-scan-action action to v9 ([96d4a0b](https://github.com/agridata-ch/frontend/commit/96d4a0bc3995c4748e2b26b5e66386f3336815df))
+
 ## [1.27.0](https://github.com/agridata-ch/frontend/compare/v1.26.0...v1.27.0) (2026-12-17)
 
 ### Features
