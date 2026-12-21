@@ -1,3 +1,9 @@
+## [1.28.0-rc.3](https://github.com/agridata-ch/frontend/compare/v1.28.0-rc.2...v1.28.0-rc.3) (2026-12-21)
+
+### Bug Fixes
+
+- **transloco:** fix infinite replace keys ([02c83c9](https://github.com/agridata-ch/frontend/commit/02c83c95ae4634fdf65aff99b4e5bd3ec26c457a)), references [DIGIB2-1981](https://github.com/agridata-ch/frontend/issues/-1981)
+
 ## [1.28.0-rc.2](https://github.com/agridata-ch/frontend/compare/v1.28.0-rc.1...v1.28.0-rc.2) (2026-12-21)
 
 ### Bug Fixes
