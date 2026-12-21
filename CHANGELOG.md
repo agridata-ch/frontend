@@ -1,3 +1,9 @@
+## [1.28.0-rc.2](https://github.com/agridata-ch/frontend/compare/v1.28.0-rc.1...v1.28.0-rc.2) (2026-12-21)
+
+### Bug Fixes
+
+- **data-product:** add acting role to view details ([9b52997](https://github.com/agridata-ch/frontend/commit/9b529979b86b06058ddb110d2b84b52dbb93fc56)), references [DIGIB2-1932](https://github.com/agridata-ch/frontend/issues/-1932)
+
 ## [1.28.0-rc.1](https://github.com/agridata-ch/frontend/compare/v1.27.0...v1.28.0-rc.1) (2026-12-18)
 
 ### Features
