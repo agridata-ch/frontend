@@ -91,6 +91,8 @@ export class HeaderWidgetComponent {
         return 'border-t-purple-400';
       case 'INT':
         return 'border-t-blue-500';
+      case 'REF':
+        return 'border-t-yellow-400';
       default:
         return 'border-t-green-500';
     }

@@ -166,6 +166,44 @@
                 }
               ]
             },
+            "reference": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "10MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "robots.txt",
+                  "input": "src/seo/staging",
+                  "output": "/"
+                },
+                "src/sitemap.xml"
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.reference.ts"
+                }
+              ]
+            },
             "production": {
               "budgets": [
                 {
