@@ -47,24 +47,13 @@ jobs:
     with:
       branch-name: 'develop'
 
-  build-push-s3:
+  deploy:
     if: github.ref == 'refs/heads/develop'
     name: '.'
-    uses: ./.github/workflows/reusable__build_push_s3.yml
+    uses: ./.github/workflows/reusable__build_deploy.yml
     needs: read-version
     secrets: inherit
     with:
       account-id: 108782064107 # develop
       environment: develop
       version: ${{needs.read-version.outputs.version}}
-
-  set-cloudfront-origin-path:
-    if: github.ref == 'refs/heads/develop'
-    name: '.'
-    uses: ./.github/workflows/reusable__set_cloudfront_origin_path.yml
-    needs: [read-version, build-push-s3]
-    secrets: inherit
-    with:
-      account-id: 108782064107 # develop
-      environment: develop
-      cloudfront-origin-path: ${{needs.read-version.outputs.version}}

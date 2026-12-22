@@ -40,22 +40,12 @@ jobs:
 
           echo "account_id=$account_id" >> "$GITHUB_OUTPUT"
 
-  build-push-s3:
+  deploy:
     needs: [resolve-inputs]
     name: '.'
-    uses: ./.github/workflows/reusable__build_push_s3.yml
+    uses: ./.github/workflows/reusable__build_deploy.yml
     secrets: inherit
     with:
       account-id: ${{ needs.resolve-inputs.outputs.account_id }}
       environment: ${{ inputs.environment }}
       version: ${{ inputs.version }}
-
-  set-cloudfront-origin-path:
-    needs: [build-push-s3, resolve-inputs]
-    name: '.'
-    uses: ./.github/workflows/reusable__set_cloudfront_origin_path.yml
-    secrets: inherit
-    with:
-      account-id: ${{ needs.resolve-inputs.outputs.account_id }}
-      environment: ${{ inputs.environment }}
-      cloudfront-origin-path: ${{ inputs.version }}
