@@ -1,3 +1,9 @@
+## [1.28.0-rc.4](https://github.com/agridata-ch/frontend/compare/v1.28.0-rc.3...v1.28.0-rc.4) (2026-12-22)
+
+### Features
+
+- **cicd:** adjust cicd to avoid multiple approvals ([1b737df](https://github.com/agridata-ch/frontend/commit/1b737df98f83c1560ae61a1e5c6c6964977c73cf))
+
 ## [1.28.0-rc.3](https://github.com/agridata-ch/frontend/compare/v1.28.0-rc.2...v1.28.0-rc.3) (2026-12-21)
 
 ### Bug Fixes
