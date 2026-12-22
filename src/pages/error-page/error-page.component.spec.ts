@@ -1,12 +1,13 @@
+import { Location } from '@angular/common';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { ErrorDto } from '@/shared/error/error-dto';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
+import { REDIRECT_URI_STATE_KEY } from '@/shared/lib/redirect-uri.helper';
 import {
-  createMockActivatedRoute,
   createMockErrorHandlerService,
   DummyComponent,
   MockErrorHandlerService,
@@ -34,7 +35,7 @@ describe('ErrorPageComponent', () => {
   let errorsSignal: ReturnType<typeof signal<ErrorDto[]>>;
   let router: Router;
 
-  async function setup(queryParams: Record<string, string> = {}): Promise<void> {
+  async function setup(state: unknown = null): Promise<void> {
     errorService = createMockErrorHandlerService();
     errorsSignal = signal<ErrorDto[]>([]);
     errorService.getAllErrors.mockReturnValue(errorsSignal);
@@ -44,7 +45,7 @@ describe('ErrorPageComponent', () => {
       providers: [
         { provide: ErrorHandlerService, useValue: errorService },
         provideRouter([{ path: '', component: DummyComponent }]),
-        { provide: ActivatedRoute, useValue: createMockActivatedRoute(queryParams) },
+        { provide: Location, useValue: { getState: () => state } },
       ],
     }).compileComponents();
 
@@ -82,9 +83,11 @@ describe('ErrorPageComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/']);
   });
 
-  it('offers an unverified return to the app when a redirect_uri is given', async () => {
+  it('offers an unverified return to the app when the guard passed a redirect uri', async () => {
     TestBed.resetTestingModule();
-    await setup({ redirect_uri: 'https://example.ch/back' });
+    await setup({ [REDIRECT_URI_STATE_KEY]: 'https://example.ch/back' });
+    errorsSignal.set([createError('1', false)]);
+    fixture.detectChanges();
 
     const returnToApp = fixture.debugElement.query(By.directive(ReturnToAppComponent));
 
@@ -92,7 +95,16 @@ describe('ErrorPageComponent', () => {
     expect(returnToApp.componentInstance.verified()).toBe(false);
   });
 
-  it('offers no return without a redirect_uri', () => {
+  it('offers no return without a shown error, e.g. after a reload or once closed', async () => {
+    TestBed.resetTestingModule();
+    await setup({ [REDIRECT_URI_STATE_KEY]: 'https://example.ch/back' });
+    errorsSignal.set([createError('1', true)]);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.directive(ReturnToAppComponent))).toBeNull();
+  });
+
+  it('offers no return without guard state, e.g. a crafted /error?redirect_uri= url', () => {
     expect(fixture.debugElement.query(By.directive(ReturnToAppComponent))).toBeNull();
   });
 });
