@@ -10,20 +10,20 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           clean: true
 
       - name: Generate GitHub App Token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app-token
         with:
           app-id: 2038498
           private-key: ${{ secrets.PRIVATE_KEY_GITHUB_APP_GITLEAKS }}
 
       - name: Run Gitleaks Scan
-        uses: gitleaks/gitleaks-action@v3
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           GITLEAKS_LICENSE: ${{ secrets.LICENSE_KEY_GITLEAKS }}
