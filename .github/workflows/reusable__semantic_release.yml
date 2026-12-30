@@ -5,18 +5,19 @@ jobs:
   semantic-release:
     name: Semantic Release
     runs-on: ubuntu-latest
+    environment: release # holds the App key that may bypass branch protection; only main and develop are allowed
     timeout-minutes: 15
     env:
       FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: 'npm'
@@ -28,7 +29,7 @@ jobs:
       - name: Build
         run: npm run build -- --configuration=development
 
-      - uses: actions/create-github-app-token@v3
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app-token
         env:
           GITHUB_APP_SEMANTIC_RELEASE_APP_ID: 1236243
