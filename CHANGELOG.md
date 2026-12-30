@@ -1,3 +1,9 @@
+## [1.28.0-rc.5](https://github.com/agridata-ch/frontend/compare/v1.28.0-rc.4...v1.28.0-rc.5) (2026-12-30)
+
+### Features
+
+- **cicd:** pinned hashes for github actions ([3ff53de](https://github.com/agridata-ch/frontend/commit/3ff53dede9f9f7fefc14b218b6afdee0e35c9c03)), references [DIGIB2-2010](https://github.com/agridata-ch/frontend/issues/-2010)
+
 ## [1.28.0-rc.4](https://github.com/agridata-ch/frontend/compare/v1.28.0-rc.3...v1.28.0-rc.4) (2026-12-22)
 
 ### Features
