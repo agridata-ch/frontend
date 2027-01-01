@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, convertToParamMap, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  convertToParamMap,
+  RedirectCommand,
+  Router,
+  UrlTree,
+} from '@angular/router';
 import type { Mock } from 'vitest';
 
 import {
@@ -14,6 +20,7 @@ import { ROUTE_PATHS } from '@/shared/constants/constants';
 import { ErrorHandlerService } from '@/shared/error/error-handler.service';
 import { ExternalServiceHttpError } from '@/shared/error/external-service-http-error';
 import { AuthService } from '@/shared/lib/auth';
+import { REDIRECT_URI_STATE_KEY } from '@/shared/lib/redirect-uri.helper';
 import {
   createMockAuthService,
   MockAuthService,
@@ -80,16 +87,19 @@ describe('createConsentRequestGuard', () => {
     createConsentRequestGuard = TestBed.inject(CreateConsentRequestGuard);
   });
 
-  function expectErrorPage(
-    key: InvitationErrorKey,
-    queryParams: Record<string, string> = {},
-  ): void {
+  function expectRedirectState(result: RedirectCommand, redirectUri: string): void {
+    expect(result.navigationBehaviorOptions).toEqual({
+      state: { [REDIRECT_URI_STATE_KEY]: redirectUri },
+    });
+  }
+
+  function expectErrorPage(key: InvitationErrorKey): void {
     expect(errorService.handleError).toHaveBeenCalledWith(
       expect.any(Error),
       { i18n: `errors.invitation.${key}.message` },
       { i18n: `errors.invitation.${key}.title` },
     );
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.ERROR], { queryParams });
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.ERROR]);
   }
 
   it('should be created', () => {
@@ -105,7 +115,7 @@ describe('createConsentRequestGuard', () => {
     const result = await createConsentRequestGuard.canActivate(route);
 
     expectErrorPage(InvitationErrorKey.InvalidLink);
-    expect(result).toBe(mockUrlTree);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('should redirect to error page when no consent requests are opened', async () => {
@@ -121,7 +131,7 @@ describe('createConsentRequestGuard', () => {
       testUid,
     ]);
     expectErrorPage(InvitationErrorKey.TechnicalError);
-    expect(result).toBe(mockUrlTree);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('should open consent requests for all uids and redirect to consent request matching active uid', async () => {
@@ -150,11 +160,12 @@ describe('createConsentRequestGuard', () => {
       testDataRequestId,
       userUids.map((uidDto) => uidDto.uid),
     );
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
-      [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, firstUidDto.uid, testDataRequestId],
-      { queryParams: {} },
-    );
-    expect(result).toBe(mockUrlTree);
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([
+      ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH,
+      firstUidDto.uid,
+      testDataRequestId,
+    ]);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('when uid parameter set, should open consent requests for that uid only and redirect to it', async () => {
@@ -182,11 +193,12 @@ describe('createConsentRequestGuard', () => {
     expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
       firstUidDto.uid,
     ]);
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
-      [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, firstUidDto.uid, testDataRequestId],
-      { queryParams: {} },
-    );
-    expect(result).toBe(mockUrlTree);
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([
+      ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH,
+      firstUidDto.uid,
+      testDataRequestId,
+    ]);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('should redirect to specific consent request page when a matching consent request is found with a redirectUrl', async () => {
@@ -204,15 +216,17 @@ describe('createConsentRequestGuard', () => {
     dataRequestService.openConsentRequestsForUids.mockResolvedValue([mockConsentRequest]);
     agridataStateService.__testSignals.activeUid.set(testUid);
 
-    await createConsentRequestGuard.canActivate(route);
+    const result = await createConsentRequestGuard.canActivate(route);
 
     expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
       testUid,
     ]);
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
-      [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, testUid, testDataRequestId],
-      { queryParams: { redirect_uri: testRedirectUri } },
-    );
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([
+      ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH,
+      testUid,
+      testDataRequestId,
+    ]);
+    expectRedirectState(result, testRedirectUri);
   });
 
   it('should set active uid when a valid uid is provided in query parameters', async () => {
@@ -237,11 +251,12 @@ describe('createConsentRequestGuard', () => {
     expect(dataRequestService.openConsentRequestsForUids).toHaveBeenCalledWith(testDataRequestId, [
       testUid,
     ]);
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
-      [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, validUid, testDataRequestId],
-      { queryParams: {} },
-    );
-    expect(result).toBe(mockUrlTree);
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([
+      ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH,
+      validUid,
+      testDataRequestId,
+    ]);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('should redirect to error page when an invalid uid is provided', async () => {
@@ -260,7 +275,7 @@ describe('createConsentRequestGuard', () => {
     const result = await createConsentRequestGuard.canActivate(route);
 
     expectErrorPage(InvitationErrorKey.UidNotAuthorized);
-    expect(result).toBe(mockUrlTree);
+    expect(result.redirectTo).toBe(mockUrlTree);
     // Verify that setActiveUid was not called with the invalid uid
     expect(agridataStateService.setActiveUid).not.toHaveBeenCalledWith(invalidUid);
   });
@@ -279,7 +294,7 @@ describe('createConsentRequestGuard', () => {
       testUid,
     ]);
     expectErrorPage(InvitationErrorKey.TechnicalError);
-    expect(result).toBe(mockUrlTree);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('should redirect to consent request when no activeUid is set but consent requests exist', async () => {
@@ -299,11 +314,12 @@ describe('createConsentRequestGuard', () => {
     const result = await createConsentRequestGuard.canActivate(route);
 
     expect(agridataStateService.setActiveUid).toHaveBeenCalledWith(testUid);
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith(
-      [ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH, testUid, testDataRequestId],
-      { queryParams: {} },
-    );
-    expect(result).toBe(mockUrlTree);
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([
+      ROUTE_PATHS.CONSENT_REQUEST_PRODUCER_PATH,
+      testUid,
+      testDataRequestId,
+    ]);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('should redirect to external service error page when ExternalServiceHttpError is thrown', async () => {
@@ -315,10 +331,8 @@ describe('createConsentRequestGuard', () => {
 
     const result = await createConsentRequestGuard.canActivate(route);
 
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.EXTERNAL_SERVICE_ERROR], {
-      queryParams: {},
-    });
-    expect(result).toBe(mockUrlTree);
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.EXTERNAL_SERVICE_ERROR]);
+    expect(result.redirectTo).toBe(mockUrlTree);
   });
 
   it('should pass the redirect_uri to the external service error page', async () => {
@@ -329,11 +343,10 @@ describe('createConsentRequestGuard', () => {
     } as ActivatedRouteSnapshot;
     authService.initializeAuthorizedUids.mockRejectedValueOnce(new ExternalServiceHttpError());
 
-    await createConsentRequestGuard.canActivate(route);
+    const result = await createConsentRequestGuard.canActivate(route);
 
-    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.EXTERNAL_SERVICE_ERROR], {
-      queryParams: { redirect_uri: testRedirectUri },
-    });
+    expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.EXTERNAL_SERVICE_ERROR]);
+    expectRedirectState(result, testRedirectUri);
   });
 
   it('should redirect to error page when the user has no uids', async () => {
@@ -375,10 +388,9 @@ describe('createConsentRequestGuard', () => {
           { i18n: `errors.invitation.${key}.message` },
           { i18n: `errors.invitation.${key}.title` },
         );
-        expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.ERROR], {
-          queryParams: { redirect_uri: testRedirectUri },
-        });
-        expect(result).toBe(mockUrlTree);
+        expect(mockRouter.createUrlTree).toHaveBeenCalledWith([ROUTE_PATHS.ERROR]);
+        expect(result.redirectTo).toBe(mockUrlTree);
+        expectRedirectState(result, testRedirectUri);
       },
     );
   });
